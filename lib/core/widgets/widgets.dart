@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../l10n/strings.dart';
+import '../theme/theme.dart';
+
+/// Loading, error and data states of an asynchronous value.
+class AsyncView<T> extends StatelessWidget {
+  const AsyncView({
+    super.key,
+    required this.value,
+    required this.builder,
+    required this.onRetry,
+  });
+
+  final AsyncValue<T> value;
+  final Widget Function(T data) builder;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => value.when(
+    data: builder,
+    loading: () => const Center(
+      child: Padding(
+        padding: EdgeInsets.all(32),
+        child: CircularProgressIndicator(),
+      ),
+    ),
+    error: (error, _) => ErrorView(message: '$error', onRetry: onRetry),
+  );
+}
+
+class ErrorView extends StatelessWidget {
+  const ErrorView({super.key, required this.message, this.onRetry});
+
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(Tokens.spaceLg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(message, textAlign: TextAlign.center),
+          ),
+          if (onRetry != null) ...[
+            const SizedBox(height: Tokens.spaceMd),
+            OutlinedButton(onPressed: onRetry, child: const Text(S.retry)),
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+class Empty extends StatelessWidget {
+  const Empty(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(Tokens.spaceLg),
+      child: Text(message),
+    ),
+  );
+}
+
+/// A form message announced to screen readers.
+class FormMessage extends StatelessWidget {
+  const FormMessage(this.message, {super.key, this.isError = true});
+
+  final String? message;
+  final bool isError;
+
+  @override
+  Widget build(BuildContext context) {
+    if (message == null) return const SizedBox.shrink();
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: Tokens.spaceSm),
+        child: Text(
+          message!,
+          style: TextStyle(
+            color: isError ? Theme.of(context).colorScheme.error : null,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A button that runs one action at a time and shows its failure below itself.
+class ActionButton extends StatefulWidget {
+  const ActionButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.secondary = false,
+  });
+
+  final String label;
+  final Future<void> Function() onPressed;
+  final bool secondary;
+
+  @override
+  State<ActionButton> createState() => _ActionButtonState();
+}
+
+class _ActionButtonState extends State<ActionButton> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _run() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.onPressed();
+    } catch (error) {
+      if (mounted) setState(() => _error = '$error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final onPressed = _busy ? null : _run;
+    final child = Text(widget.label);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        widget.secondary
+            ? OutlinedButton(onPressed: onPressed, child: child)
+            : FilledButton(onPressed: onPressed, child: child),
+        FormMessage(_error),
+      ],
+    );
+  }
+}
