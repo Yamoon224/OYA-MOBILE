@@ -25,7 +25,7 @@ jobs:
       - name: Coverage of at least 70 %
         run: |
           awk -F: '/^LF:/{f+=$2}/^LH:/{h+=$2}END{p=100*h/f; printf "%.1f%%\n", p; exit p<70}' coverage/lcov.info
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
