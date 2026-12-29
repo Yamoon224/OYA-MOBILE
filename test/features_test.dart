@@ -8,6 +8,7 @@ import 'package:reservation_mobile/core/push/push_tokens.dart';
 import 'package:reservation_mobile/features/booking/domain/booking.dart';
 import 'package:reservation_mobile/features/booking/domain/ics.dart';
 import 'package:reservation_mobile/features/booking/presentation/calendar_export.dart';
+import 'package:reservation_mobile/features/catalog/data/catalog_repository.dart';
 
 import 'support/fakes.dart';
 
@@ -141,6 +142,38 @@ void main() {
     await tap(tester, find.text(S.addToCalendar));
 
     expect(exported.single, contains('DTSTART:20270105T090000Z'));
+  });
+
+  test('the whole catalogue is read, in pages the API accepts', () async {
+    api.sequences['GET /resources'] = [
+      (
+        200,
+        {
+          'data': List.generate(
+            CatalogRepository.pageSize,
+            (_) => resourceJson(),
+          ),
+        },
+      ),
+    ];
+
+    final all = await CatalogRepository(apiWith(api, store)).resources();
+
+    // The full first page, then the two resources of the second one.
+    expect(all, hasLength(CatalogRepository.pageSize + 2));
+    expect(
+      api.requests.map((r) => r.queryParameters['per_page']),
+      everyElement(lessThanOrEqualTo(50)),
+    );
+  });
+
+  test('a slot is sent in the format the API accepts', () {
+    final when = SlotTime(
+      DateTime.parse('2027-01-05T10:00:00+01:00'),
+      DateTime.parse('2027-01-05T11:00:00+01:00'),
+    );
+
+    expect(when.toJson(), {'starts_at': '2027-01-05T09:00:00+00:00'});
   });
 
   test('a calendar file escapes text and uses UTC', () {

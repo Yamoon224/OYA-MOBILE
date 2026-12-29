@@ -134,7 +134,7 @@ void main() {
       SlotTime(DateTime.utc(2027, 1, 6, 9), DateTime.utc(2027, 1, 6, 10)),
     );
 
-    expect(sent(0), {'starts_at': '2027-01-06T09:00:00.000Z'});
+    expect(sent(0), {'starts_at': '2027-01-06T09:00:00+00:00'});
   });
 
   test('the catalogue reads resources, free ones and slots', () async {

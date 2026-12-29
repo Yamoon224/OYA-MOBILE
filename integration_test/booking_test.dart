@@ -16,7 +16,10 @@ void main() {
     for (var i = 0; i < 150 && finder.evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
-    expect(finder, findsWidgets);
+    final shown = [
+      for (final w in tester.widgetList<Text>(find.byType(Text))) w.data,
+    ];
+    expect(finder, findsWidgets, reason: 'On screen: $shown');
     await tester.pumpAndSettle();
   }
 

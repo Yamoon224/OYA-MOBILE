@@ -16,9 +16,20 @@ En production, `API_URL` doit être en HTTPS : le HTTP en clair n'est autorisé 
 ## Vérifier
 
 ```sh
-dart format --output=none --set-exit-if-changed lib test
+dart format --output=none --set-exit-if-changed lib test integration_test
 flutter analyze
 flutter test --coverage
+```
+
+`test/contract_test.dart` échoue si l'application lit un champ ou appelle un chemin que
+`contracts/openapi.yaml` ne garantit pas.
+
+### Parcours complet sur un appareil
+
+Avec une API de démonstration neuve en marche (voir son README) et un émulateur ou un téléphone :
+
+```sh
+flutter test integration_test --dart-define=API_URL=http://10.0.2.2:8000
 ```
 
 ## Organisation
@@ -34,7 +45,13 @@ Les dépôts sont écrits à la main d’après `contracts/openapi.yaml`, copie 
 
 ## Avant publication
 
-- **Notifications push :** créer un projet Firebase, ajouter `firebase_messaging`, implémenter `PushTokens` (`lib/core/push/push_tokens.dart`) et le remplacer dans `pushTokensProvider`. Côté serveur, renseigner `FIREBASE_CREDENTIALS`.
+- **Notifications push :** créer un projet Firebase, puis construire avec `--dart-define=` pour
+  `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_SENDER_ID` et `FIREBASE_PROJECT_ID`. Sans ces
+  quatre valeurs, le push reste désactivé. Côté serveur, renseigner `FIREBASE_CREDENTIALS`. Sur iOS,
+  activer en plus la capacité « Push Notifications » et déposer la clé APNs dans Firebase.
+- **Suivi des erreurs :** `--dart-define=SENTRY_DSN=...` (erreurs de l'application ; les plantages
+  natifs ne sont pas remontés).
 - Remplacer l'identifiant `com.example.reservation_mobile`, l'icône et l'écran de démarrage.
 - Signer les versions avec vos comptes Google Play et Apple Developer (la compilation iOS demande un Mac).
-- La police Fira Sans des jetons de design n'est pas embarquée : la police du système est utilisée.
+
+La police Fira Sans est embarquée (licence SIL OFL, `assets/fonts/OFL.txt`).

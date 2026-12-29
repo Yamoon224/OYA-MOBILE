@@ -33,6 +33,9 @@ class MemoryStore implements SecureStore {
 class FakeApi implements HttpClientAdapter {
   final Map<String, (int, Object?)> routes = {};
   final List<RequestOptions> requests = [];
+
+  /// Answers given one after the other, before [routes].
+  final Map<String, List<(int, Object?)>> sequences = {};
   bool offline = false;
 
   @override
@@ -48,9 +51,11 @@ class FakeApi implements HttpClientAdapter {
         reason: 'offline',
       );
     }
-    final (status, body) =
-        routes['${options.method} ${options.path}'] ??
-        (404, {'code': 'not_found', 'title': 'Absent'});
+    final key = '${options.method} ${options.path}';
+    final queued = sequences[key];
+    final (status, body) = queued != null && queued.isNotEmpty
+        ? queued.removeAt(0)
+        : routes[key] ?? (404, {'code': 'not_found', 'title': 'Absent'});
 
     return ResponseBody.fromString(
       body == null ? '' : jsonEncode(body),

@@ -7,11 +7,21 @@ class CatalogRepository {
 
   final ApiClient _api;
 
+  /// The largest page the API serves.
+  static const pageSize = 50;
+
+  /// The whole catalogue, page by page.
   Future<List<Resource>> resources() async {
-    final json = await _api.get('/resources', query: {'per_page': 100});
-    return [
-      for (final item in json['data'] as List) Resource.fromJson(item as Json),
-    ];
+    final all = <Resource>[];
+    for (var page = 1; ; page++) {
+      final json = await _api.get(
+        '/resources',
+        query: {'per_page': pageSize, 'page': page},
+      );
+      final data = json['data'] as List;
+      all.addAll([for (final item in data) Resource.fromJson(item as Json)]);
+      if (data.length < pageSize) return all;
+    }
   }
 
   Future<Resource> resource(int id) async =>

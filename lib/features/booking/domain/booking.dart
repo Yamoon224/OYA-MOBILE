@@ -15,7 +15,8 @@ class SlotTime extends When {
 
   @override
   Map<String, dynamic> toJson() => {
-    'starts_at': startsAt.toUtc().toIso8601String(),
+    // To the second with an offset: the only form the API accepts.
+    'starts_at': '${startsAt.toUtc().toIso8601String().split('.').first}+00:00',
   };
 }
 
