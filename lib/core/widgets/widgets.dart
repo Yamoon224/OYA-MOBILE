@@ -103,7 +103,11 @@ class ActionButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.secondary = false,
+    this.progress = false,
   });
+
+  /// A spinner while it runs. Not for an action that first asks to confirm.
+  final bool progress;
 
   final String label;
   final Future<void> Function() onPressed;
@@ -134,7 +138,20 @@ class _ActionButtonState extends State<ActionButton> {
   @override
   Widget build(BuildContext context) {
     final onPressed = _busy ? null : _run;
-    final child = Text(widget.label);
+    // Without this a slow network looks like a button that does nothing.
+    final child = _busy && widget.progress
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: Tokens.spaceSm,
+            children: [
+              const SizedBox.square(
+                dimension: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              Flexible(child: Text(widget.label)),
+            ],
+          )
+        : Text(widget.label);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -185,5 +202,19 @@ class _PasswordFieldState extends State<PasswordField> {
         onPressed: () => setState(() => _shown = !_shown),
       ),
     ),
+  );
+}
+
+/// The label of a checkbox or a switch: it shrinks rather than break in two.
+class OneLine extends StatelessWidget {
+  const OneLine(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: Text(text, maxLines: 1, softWrap: false),
   );
 }

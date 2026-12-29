@@ -26,7 +26,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _password = TextEditingController();
   final _code = TextEditingController();
   bool _needsCode = false;
-  String? _message;
 
   @override
   void dispose() {
@@ -53,15 +52,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       rethrow;
     }
     if (mounted) context.go(widget.from ?? '/');
-  }
-
-  Future<void> _forgot() async {
-    if (_email.text.isEmpty) {
-      setState(() => _message = '${S.email} : ${S.required.toLowerCase()}');
-      return;
-    }
-    await ref.read(authRepositoryProvider).forgotPassword(_email.text);
-    if (mounted) setState(() => _message = S.resetSent);
   }
 
   @override
@@ -94,13 +84,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ],
           const SizedBox(height: Tokens.spaceMd),
-          ActionButton(label: S.signIn, onPressed: _submit),
-          ActionButton(
-            label: S.forgotPassword,
-            onPressed: _forgot,
-            secondary: true,
+          ActionButton(label: S.signIn, onPressed: _submit, progress: true),
+          const SizedBox(height: Tokens.spaceSm),
+          TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ForgotPasswordScreen(email: _email.text),
+              ),
+            ),
+            child: const Text(S.forgotPassword),
           ),
-          FormMessage(_message, isError: false),
           TextButton(
             onPressed: () => context.pushReplacement(
               Uri(
@@ -110,6 +103,66 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             child: const Text(S.register),
           ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Asks for the address alone, and says what happened.
+class ForgotPasswordScreen extends ConsumerStatefulWidget {
+  const ForgotPasswordScreen({super.key, this.email = ''});
+
+  final String email;
+
+  @override
+  ConsumerState<ForgotPasswordScreen> createState() =>
+      _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
+  final _form = GlobalKey<FormState>();
+  late final _email = TextEditingController(text: widget.email);
+  bool _sent = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() => _sent = false);
+    await ref.read(authRepositoryProvider).forgotPassword(_email.text.trim());
+    if (mounted) setState(() => _sent = true);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(),
+    body: Form(
+      key: _form,
+      child: ListView(
+        padding: const EdgeInsets.all(Tokens.spaceMd),
+        children: [
+          Text(
+            S.forgotPassword,
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: Tokens.spaceSm),
+          const Text(S.forgotText),
+          const SizedBox(height: Tokens.spaceMd),
+          TextFormField(
+            controller: _email,
+            decoration: const InputDecoration(labelText: S.email),
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            validator: _required,
+          ),
+          const SizedBox(height: Tokens.spaceMd),
+          ActionButton(label: S.sendLink, onPressed: _send, progress: true),
+          FormMessage(_sent ? S.resetSent : null, isError: false),
         ],
       ),
     ),
@@ -192,10 +245,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             CheckboxListTile(
               value: _marketing,
               onChanged: (value) => setState(() => _marketing = value ?? false),
-              title: const Text(S.marketing),
+              title: const OneLine(S.marketing),
+              contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
             ),
-            ActionButton(label: S.register, onPressed: _submit),
+            ActionButton(label: S.register, onPressed: _submit, progress: true),
           ],
         ),
       ),

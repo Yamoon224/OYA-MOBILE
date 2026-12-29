@@ -115,7 +115,7 @@ class _AccountState extends ConsumerState<_Account> {
       SwitchListTile(
         value: _marketing,
         onChanged: (value) => setState(() => _marketing = value),
-        title: const Text(S.marketing),
+        title: const OneLine(S.marketing),
       ),
       ActionButton(label: S.save, onPressed: _save),
       FormMessage(_message, isError: false),
@@ -142,7 +142,7 @@ class _DarkThemeSwitch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
     value: ref.watch(themeModeProvider) == ThemeMode.dark,
     onChanged: (dark) => ref.read(themeModeProvider.notifier).setDark(dark),
-    title: const Text(S.darkTheme),
+    title: const OneLine(S.darkTheme),
   );
 }
 
@@ -176,12 +176,12 @@ class _Notifications extends ConsumerWidget {
           value: p.push,
           onChanged: (v) =>
               _set(ref, context, (push: v, reminders: p.reminders)),
-          title: const Text(S.push),
+          title: const OneLine(S.push),
         ),
         SwitchListTile(
           value: p.reminders,
           onChanged: (v) => _set(ref, context, (push: p.push, reminders: v)),
-          title: const Text(S.reminders),
+          title: const OneLine(S.reminders),
         ),
       ],
     ),

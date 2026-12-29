@@ -97,6 +97,9 @@ abstract final class S {
   static const passwordHint = '12 caractères minimum';
   static const twoFactorCode = 'Code à 6 chiffres (personnel uniquement)';
   static const forgotPassword = 'Mot de passe oublié ?';
+  static const forgotText =
+      'Indiquez votre adresse e-mail pour recevoir un lien de réinitialisation.';
+  static const sendLink = 'Envoyer le lien';
   static const resetSent =
       'Si un compte existe, un lien a été envoyé à cette adresse.';
   static const marketing = 'Recevoir les actualités par e-mail';

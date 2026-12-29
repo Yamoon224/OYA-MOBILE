@@ -130,6 +130,19 @@ void main() {
     expect(find.widgetWithText(FilledButton, S.signIn), findsOneWidget);
   });
 
+  testWidgets('a forgotten password asks for the address, then says so', (
+    tester,
+  ) async {
+    api.routes['POST /auth/forgot-password'] = (202, {});
+    await start(tester);
+    await tap(tester, find.byTooltip(S.profile));
+    await tap(tester, find.text(S.signIn));
+    await tap(tester, find.text(S.forgotPassword));
+    await tester.enterText(find.byType(TextFormField), 'awa@example.com');
+    await tap(tester, find.text(S.sendLink));
+    expect(find.text(S.resetSent), findsOneWidget);
+  });
+
   testWidgets('booking waits until the e-mail address is confirmed', (
     tester,
   ) async {
