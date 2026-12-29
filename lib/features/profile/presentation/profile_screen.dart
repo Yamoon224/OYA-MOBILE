@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/theme_mode.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
@@ -24,11 +25,18 @@ class ProfileScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text(S.profile)),
       body: user == null
-          ? Center(
-              child: FilledButton(
-                onPressed: () => context.push('/login?from=%2Fprofile'),
-                child: const Text(S.signIn),
-              ),
+          ? Column(
+              children: [
+                const _DarkThemeSwitch(),
+                Expanded(
+                  child: Center(
+                    child: FilledButton(
+                      onPressed: () => context.push('/login?from=%2Fprofile'),
+                      child: const Text(S.signIn),
+                    ),
+                  ),
+                ),
+              ],
             )
           : SingleChildScrollView(
               key: ValueKey(user.id),
@@ -115,6 +123,7 @@ class _AccountState extends ConsumerState<_Account> {
       Text(S.notifications, style: Theme.of(context).textTheme.titleMedium),
       const _Notifications(),
       const Divider(),
+      const _DarkThemeSwitch(),
       ActionButton(label: S.exportData, onPressed: _export, secondary: true),
       ActionButton(
         label: S.signOut,
@@ -123,6 +132,17 @@ class _AccountState extends ConsumerState<_Account> {
       ),
       ActionButton(label: S.deleteAccount, onPressed: _delete, secondary: true),
     ],
+  );
+}
+
+class _DarkThemeSwitch extends ConsumerWidget {
+  const _DarkThemeSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => SwitchListTile(
+    value: ref.watch(themeModeProvider) == ThemeMode.dark,
+    onChanged: (dark) => ref.read(themeModeProvider.notifier).setDark(dark),
+    title: const Text(S.darkTheme),
   );
 }
 
@@ -191,11 +211,7 @@ class _DeleteDialogState extends State<_DeleteDialog> {
       mainAxisSize: MainAxisSize.min,
       children: [
         const Text(S.deleteWarning),
-        TextField(
-          controller: _password,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: S.password),
-        ),
+        PasswordField(controller: _password),
       ],
     ),
     actions: [

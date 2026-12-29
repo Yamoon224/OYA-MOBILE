@@ -179,6 +179,22 @@ void main() {
     expect(find.text(S.cancelBooking), findsNothing);
   });
 
+  testWidgets('light even on a dark device, until the user chooses dark', (
+    tester,
+  ) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    Brightness shown() =>
+        Theme.of(tester.element(find.byType(Scaffold).first)).brightness;
+
+    await start(tester);
+    expect(shown(), Brightness.light);
+
+    await tap(tester, find.text(S.profile));
+    await tap(tester, find.text(S.darkTheme));
+    expect(shown(), Brightness.dark);
+    expect(store.values['theme'], 'dark');
+  });
   testWidgets('signing out clears what the device kept', (tester) async {
     await start(tester, signedIn: true);
     await tap(tester, find.text(S.profile));

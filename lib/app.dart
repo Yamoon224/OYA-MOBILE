@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/theme_mode.dart';
 import 'core/l10n/strings.dart';
 import 'core/theme/theme.dart';
 import 'features/auth/presentation/auth_screens.dart';
@@ -82,14 +84,14 @@ GoRouter buildRouter() => GoRouter(
   ],
 );
 
-class ReservationApp extends StatefulWidget {
+class ReservationApp extends ConsumerStatefulWidget {
   const ReservationApp({super.key});
 
   @override
-  State<ReservationApp> createState() => _ReservationAppState();
+  ConsumerState<ReservationApp> createState() => _ReservationAppState();
 }
 
-class _ReservationAppState extends State<ReservationApp> {
+class _ReservationAppState extends ConsumerState<ReservationApp> {
   final _router = buildRouter();
 
   @override
@@ -103,6 +105,7 @@ class _ReservationAppState extends State<ReservationApp> {
     title: S.appName,
     theme: buildTheme(Brightness.light),
     darkTheme: buildTheme(Brightness.dark),
+    themeMode: ref.watch(themeModeProvider),
     locale: const Locale('fr', 'FR'),
     supportedLocales: const [Locale('fr', 'FR')],
     localizationsDelegates: GlobalMaterialLocalizations.delegates,

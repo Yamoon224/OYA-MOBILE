@@ -4,6 +4,7 @@ abstract final class S {
   static const home = 'Accueil';
   static const myBookings = 'Mes réservations';
   static const profile = 'Profil';
+  static const darkTheme = 'Thème sombre';
   static const retry = 'Réessayer';
   static const cancel = 'Annuler';
   static const offline = 'Connexion impossible. Vérifiez votre réseau.';
@@ -18,6 +19,8 @@ abstract final class S {
   static const email = 'Adresse e-mail';
   static const phone = 'Téléphone (facultatif)';
   static const password = 'Mot de passe';
+  static const showPassword = 'Afficher le mot de passe';
+  static const hidePassword = 'Masquer le mot de passe';
   static const passwordHint = '12 caractères minimum';
   static const twoFactorCode = 'Code à 6 chiffres (personnel uniquement)';
   static const forgotPassword = 'Mot de passe oublié ?';

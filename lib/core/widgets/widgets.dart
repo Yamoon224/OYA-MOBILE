@@ -147,3 +147,43 @@ class _ActionButtonState extends State<ActionButton> {
     );
   }
 }
+
+/// A password field with an eye to show or hide what is typed.
+class PasswordField extends StatefulWidget {
+  const PasswordField({
+    super.key,
+    required this.controller,
+    this.helperText,
+    this.validator,
+    this.autofillHints,
+  });
+
+  final TextEditingController controller;
+  final String? helperText;
+  final FormFieldValidator<String>? validator;
+  final Iterable<String>? autofillHints;
+
+  @override
+  State<PasswordField> createState() => _PasswordFieldState();
+}
+
+class _PasswordFieldState extends State<PasswordField> {
+  bool _shown = false;
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+    controller: widget.controller,
+    obscureText: !_shown,
+    autofillHints: widget.autofillHints,
+    validator: widget.validator,
+    decoration: InputDecoration(
+      labelText: S.password,
+      helperText: widget.helperText,
+      suffixIcon: IconButton(
+        tooltip: _shown ? S.hidePassword : S.showPassword,
+        icon: Icon(_shown ? Icons.visibility_off : Icons.visibility),
+        onPressed: () => setState(() => _shown = !_shown),
+      ),
+    ),
+  );
+}

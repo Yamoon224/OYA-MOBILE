@@ -80,10 +80,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             validator: _required,
           ),
           const SizedBox(height: Tokens.spaceMd),
-          TextFormField(
+          PasswordField(
             controller: _password,
-            decoration: const InputDecoration(labelText: S.password),
-            obscureText: true,
             autofillHints: const [AutofillHints.password],
             validator: _required,
           ),
@@ -185,13 +183,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               decoration: const InputDecoration(labelText: S.phone),
               keyboardType: TextInputType.phone,
             ),
-            TextFormField(
+            PasswordField(
               controller: _password,
-              decoration: const InputDecoration(
-                labelText: S.password,
-                helperText: S.passwordHint,
-              ),
-              obscureText: true,
+              helperText: S.passwordHint,
               validator: (value) =>
                   (value?.length ?? 0) < 12 ? S.passwordHint : null,
             ),
