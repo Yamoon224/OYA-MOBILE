@@ -5,5 +5,22 @@ const apiUrl = String.fromEnvironment(
   defaultValue: 'http://10.0.2.2:8000',
 );
 
+/// Address of the web site, used for the links that are shared.
+const webUrl = String.fromEnvironment(
+  'WEB_URL',
+  defaultValue: 'http://10.0.2.2:3000',
+);
+
 /// Error monitoring is off when empty (`--dart-define=SENTRY_DSN=...`).
 const sentryDsn = String.fromEnvironment('SENTRY_DSN');
+
+/// A development server describes its files as being on "localhost", which on
+/// a phone is the phone itself: those addresses are sent back to the API.
+String mediaUrl(String url) {
+  final uri = Uri.parse(url);
+  if (uri.host != 'localhost' && uri.host != '127.0.0.1') return url;
+  final api = Uri.parse(apiUrl);
+  return uri
+      .replace(scheme: api.scheme, host: api.host, port: api.port)
+      .toString();
+}

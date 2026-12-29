@@ -82,7 +82,7 @@ List<Override> overrides(FakeApi api, MemoryStore store) => [
 ];
 
 Map<String, Object?> userJson() => {
-  'id': 1,
+  'id': '1',
   'name': 'Awa',
   'email': 'awa@example.com',
   'phone': null,
@@ -91,7 +91,7 @@ Map<String, Object?> userJson() => {
 };
 
 Map<String, Object?> resourceJson({String mode = 'slot'}) => {
-  'id': 3,
+  'id': '3',
   'name': 'Salle Baobab',
   'type': 'room',
   'description': 'Grande salle',
@@ -101,7 +101,7 @@ Map<String, Object?> resourceJson({String mode = 'slot'}) => {
   'cancellation_hours': 24,
   'auto_confirm': true,
   'establishment': {
-    'id': 1,
+    'id': '1',
     'name': 'Espace Démo',
     'timezone': 'Africa/Abidjan',
   },
@@ -109,14 +109,14 @@ Map<String, Object?> resourceJson({String mode = 'slot'}) => {
 };
 
 Map<String, Object?> bookingJson({
-  int id = 7,
+  String id = '7',
   String status = 'confirmed',
   String start = '2027-01-05T09:00:00+00:00',
 }) => {
   'id': id,
   'number': 'R-$id',
   'status': status,
-  'resource': {'id': 3, 'name': 'Salle Baobab'},
+  'resource': {'id': '3', 'name': 'Salle Baobab'},
   'timezone': 'Africa/Abidjan',
   'starts_at': start,
   'ends_at': DateTime.parse(

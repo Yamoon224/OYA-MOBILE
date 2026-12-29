@@ -1,35 +1,58 @@
 import 'package:flutter/material.dart';
 
-/// Values of `contracts/design-tokens.json`. A test keeps them identical.
+/// Values of `contracts/design-tokens.json`, shared with the web site. A test keeps them identical.
 abstract final class Tokens {
   static const light = (
     background: Color(0xFFFFFFFF),
-    surface: Color(0xFFF2F6F6),
-    text: Color(0xFF17232B),
-    textMuted: Color(0xFF5B6770),
-    primary: Color(0xFF13303B),
+    surface: Color(0xFFF7F7F7),
+    text: Color(0xFF222222),
+    textMuted: Color(0xFF666666),
+    primary: Color(0xFF222222),
     onPrimary: Color(0xFFFFFFFF),
-    accent: Color(0xFF0F766E),
+    accent: Color(0xFFC4154F),
     onAccent: Color(0xFFFFFFFF),
     danger: Color(0xFFB42318),
+    success: Color(0xFF07662A),
+    secondary: Color(0xFF0F766E),
+    highlight: Color(0xFF8A5100),
+    info: Color(0xFF4338CA),
   );
   static const dark = (
-    background: Color(0xFF0E1A20),
-    surface: Color(0xFF16262E),
-    text: Color(0xFFE8EEF0),
-    textMuted: Color(0xFFA3B1B8),
-    primary: Color(0xFFD5E6EA),
-    onPrimary: Color(0xFF0E1A20),
-    accent: Color(0xFF4FBFB3),
-    onAccent: Color(0xFF0E1A20),
+    background: Color(0xFF121212),
+    surface: Color(0xFF1E1E1E),
+    text: Color(0xFFEDEDED),
+    textMuted: Color(0xFFA8A8A8),
+    primary: Color(0xFFEDEDED),
+    onPrimary: Color(0xFF121212),
+    accent: Color(0xFFFF7394),
+    onAccent: Color(0xFF121212),
     danger: Color(0xFFF97066),
+    success: Color(0xFF5FD38A),
+    secondary: Color(0xFF4FD1C5),
+    highlight: Color(0xFFF6C453),
+    info: Color(0xFFA5B4FC),
   );
   static const spaceSm = 8.0;
   static const spaceMd = 16.0;
   static const spaceLg = 24.0;
-  static const radiusMd = 8.0;
+  static const radiusMd = 12.0;
+
+  /// The corner of every card, as on the site.
+  static const radiusLg = 16.0;
   static const fontFamily = 'Fira Sans';
   static const touchTarget = 44.0;
+
+  static ({Color success, Color secondary, Color highlight, Color info}) tones(
+    BuildContext context,
+  ) {
+    final t = Theme.of(context).brightness == Brightness.light ? light : dark;
+    return (
+      success: t.success,
+      secondary: t.secondary,
+      highlight: t.highlight,
+      info: t.info,
+    );
+  }
 }
 
 ThemeData buildTheme(Brightness brightness) {
@@ -38,6 +61,7 @@ ThemeData buildTheme(Brightness brightness) {
     borderRadius: BorderRadius.circular(Tokens.radiusMd),
   );
   const minimum = Size(Tokens.touchTarget, 48);
+  final outline = t.textMuted.withValues(alpha: 0.25);
 
   return ThemeData(
     brightness: brightness,
@@ -53,12 +77,36 @@ ThemeData buildTheme(Brightness brightness) {
           onSurface: t.text,
           onSurfaceVariant: t.textMuted,
           surfaceContainerLow: t.surface,
+          outlineVariant: outline,
           error: t.danger,
         ),
     scaffoldBackgroundColor: t.background,
-    cardTheme: CardThemeData(color: t.surface, elevation: 0, shape: shape),
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
+    appBarTheme: AppBarTheme(
+      backgroundColor: t.background,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.black38,
+      scrolledUnderElevation: 3,
+    ),
+    cardTheme: CardThemeData(
+      color: t.background,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.black45,
+      elevation: 3,
+      margin: const EdgeInsets.symmetric(vertical: Tokens.spaceSm),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Tokens.radiusLg),
+        side: BorderSide(color: outline),
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: t.background,
+      indicatorColor: t.accent.withValues(alpha: 0.12),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Tokens.radiusMd),
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(minimumSize: minimum, shape: shape),

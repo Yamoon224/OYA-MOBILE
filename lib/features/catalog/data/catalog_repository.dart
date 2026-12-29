@@ -24,23 +24,23 @@ class CatalogRepository {
     }
   }
 
-  Future<Resource> resource(int id) async =>
+  Future<Resource> resource(String id) async =>
       Resource.fromJson((await _api.get('/resources/$id'))['data'] as Json);
 
   /// Ids of the resources that still have room on [day].
-  Future<Set<int>> freeOn(DateTime day, int partySize) async {
+  Future<Set<String>> freeOn(DateTime day, int partySize) async {
     final json = await _api.get(
       '/search',
       query: {'date': isoDay(day), 'party_size': partySize},
     );
     return {
       for (final item in json['data'] as List)
-        (item as Json)['resource_id'] as int,
+        (item as Json)['resource_id'] as String,
     };
   }
 
   Future<List<Slot>> availability(
-    int resourceId,
+    String resourceId,
     DateTime from,
     DateTime to,
   ) async {

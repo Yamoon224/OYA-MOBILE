@@ -17,7 +17,7 @@ final myBookingsProvider = FutureProvider<BookingList>((ref) async {
   return ref.watch(bookingRepositoryProvider).mine();
 });
 
-final bookingProvider = FutureProvider.autoDispose.family<Booking, int>((
+final bookingProvider = FutureProvider.autoDispose.family<Booking, String>((
   ref,
   id,
 ) async {

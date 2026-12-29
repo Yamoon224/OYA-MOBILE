@@ -30,12 +30,12 @@ void main() {
             resourceJson(),
             {
               ...resourceJson(),
-              'id': 4,
+              'id': '4',
               'name': 'Bureau Acacia',
               'type': 'desk',
               'capacity': 1,
               'establishment': {
-                'id': 2,
+                'id': '2',
                 'name': 'Annexe',
                 'timezone': 'Africa/Abidjan',
               },
@@ -100,6 +100,8 @@ void main() {
     tester,
   ) async {
     await start(tester);
+    await tap(tester, find.text(S.search));
+    await tap(tester, find.text(S.searchExpand));
     expect(find.text('Bureau Acacia'), findsOneWidget);
 
     await tap(tester, find.byType(DropdownButtonFormField<int>));
@@ -107,7 +109,7 @@ void main() {
     expect(find.text('Bureau Acacia'), findsNothing);
     expect(find.text('Salle Baobab'), findsOneWidget);
 
-    await tap(tester, find.byType(DropdownButtonFormField<String?>));
+    await tap(tester, find.byType(DropdownButtonFormField<String?>).last);
     await tap(tester, find.text('desk').last);
     expect(find.text(S.noResource), findsOneWidget);
   });
@@ -179,7 +181,7 @@ void main() {
   test('a calendar file escapes text and uses UTC', () {
     final booking = Booking.fromJson({
       ...bookingJson(),
-      'resource': {'id': 3, 'name': 'Salle; A, B'},
+      'resource': {'id': '3', 'name': 'Salle; A, B'},
     });
 
     final ics = toIcs(booking, DateTime.utc(2027, 1, 4, 8));

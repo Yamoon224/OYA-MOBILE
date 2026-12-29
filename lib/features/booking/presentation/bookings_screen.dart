@@ -6,6 +6,7 @@ import '../../../core/format.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../domain/booking.dart';
@@ -19,7 +20,7 @@ class BookingsScreen extends ConsumerWidget {
     final user = ref.watch(authProvider).valueOrNull;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.myBookings)),
+      appBar: const AppHeader(),
       body: user == null
           ? Center(
               child: FilledButton(
@@ -44,6 +45,7 @@ class BookingsScreen extends ConsumerWidget {
                   return ListView(
                     padding: const EdgeInsets.all(Tokens.spaceMd),
                     children: [
+                      const SectionTitle(S.myBookings),
                       if (list.fromCache) const FormMessage(S.offlineCopy),
                       if (list.bookings.isEmpty) const Empty(S.noBooking),
                       for (final (title, items) in [
@@ -72,14 +74,27 @@ class _Item extends StatelessWidget {
   final Booking booking;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: ListTile(
-      title: Text(booking.resourceName),
-      subtitle: Text(
-        '${formatRange(booking.startsAt, booking.endsAt, booking.timezone)}\n${S.status[booking.status] ?? booking.status}',
+  Widget build(BuildContext context) {
+    final tones = Tokens.tones(context);
+    final color = switch (booking.status) {
+      'confirmed' => tones.success,
+      'pending' => tones.highlight,
+      'completed' => tones.info,
+      _ => Theme.of(context).colorScheme.error,
+    };
+
+    return Card(
+      child: ListTile(
+        title: Text(
+          booking.resourceName,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        subtitle: Text(
+          formatRange(booking.startsAt, booking.endsAt, booking.timezone),
+        ),
+        trailing: Pill(S.status[booking.status] ?? booking.status, color),
+        onTap: () => context.push('/bookings/${booking.id}'),
       ),
-      isThreeLine: true,
-      onTap: () => context.push('/bookings/${booking.id}'),
-    ),
-  );
+    );
+  }
 }

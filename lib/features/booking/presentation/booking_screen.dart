@@ -17,7 +17,7 @@ import 'booking_controllers.dart';
 class BookingScreen extends ConsumerStatefulWidget {
   const BookingScreen({super.key, required this.id});
 
-  final int id;
+  final String id;
 
   @override
   ConsumerState<BookingScreen> createState() => _BookingScreenState();

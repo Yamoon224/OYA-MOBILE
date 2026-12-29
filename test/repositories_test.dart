@@ -109,7 +109,7 @@ void main() {
     );
 
     await BookingRepository(client).create(
-      resourceId: 3,
+      resourceId: '3',
       partySize: 2,
       when: Days(DateTime(2027, 1, 5), DateTime(2027, 1, 7)),
       idempotencyKey: 'key-1',
@@ -117,7 +117,7 @@ void main() {
 
     expect(api.requests.single.headers['Idempotency-Key'], 'key-1');
     expect(sent(0), {
-      'resource_id': 3,
+      'resource_id': '3',
       'party_size': 2,
       'start_date': '2027-01-05',
       'end_date': '2027-01-07',
@@ -130,7 +130,7 @@ void main() {
     api.routes['POST /bookings/7/reschedule'] = (200, {'data': bookingJson()});
 
     await BookingRepository(client).reschedule(
-      7,
+      '7',
       SlotTime(DateTime.utc(2027, 1, 6, 9), DateTime.utc(2027, 1, 6, 10)),
     );
 
@@ -148,7 +148,7 @@ void main() {
       200,
       {
         'data': [
-          {'resource_id': 3, 'available_slots': 2},
+          {'resource_id': '3', 'available_slots': 2},
         ],
       },
     );
@@ -161,10 +161,10 @@ void main() {
     final catalog = CatalogRepository(client);
 
     expect((await catalog.resources()).single.priceAmount, 15000);
-    expect(await catalog.freeOn(DateTime(2027, 1, 5), 1), {3});
+    expect(await catalog.freeOn(DateTime(2027, 1, 5), 1), {'3'});
     expect(
       (await catalog.availability(
-        3,
+        '3',
         DateTime(2027, 1, 4),
         DateTime(2027, 1, 10),
       )).single.available,

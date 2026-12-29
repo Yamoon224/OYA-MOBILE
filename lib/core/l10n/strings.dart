@@ -1,6 +1,79 @@
 /// Every text shown by the app. French only for now.
 abstract final class S {
-  static const appName = 'Réservation';
+  static const appName = 'OYA Réservation';
+  static const search = 'Rechercher';
+  static const favorites = 'Favoris';
+  static const myFavorites = 'Mes favoris';
+  static const toggleTheme = 'Changer de thème';
+  static const heroTitle = 'Réservez en moins de deux minutes';
+  static const heroText = 'Choisissez une date, puis votre créneau.';
+  static const searchExpand = 'Lieu, type et date';
+  static const searchCollapse = 'Masquer les critères';
+  static const searchTitle = 'Trouvez votre espace';
+  static const searchText = 'Salles, bureaux, studios et appartements.';
+  static const results = 'Résultats';
+  static const categories = 'Parcourir par type';
+  static const featured = 'À réserver dès maintenant';
+  static const how = 'Comment ça marche';
+  static const places = 'Nos établissements';
+  static const faqTitle = 'Questions fréquentes';
+  static const steps = [
+    (
+      'Choisissez',
+      'Cherchez par établissement, type, date et nombre de personnes.',
+    ),
+    (
+      'Réservez',
+      'Sélectionnez votre créneau ou vos dates, puis validez le récapitulatif.',
+    ),
+    ('Venez', 'Réglez sur place, à votre arrivée.'),
+  ];
+  static const faq = [
+    (
+      'Faut-il payer en ligne ?',
+      'Non. Vous réglez sur place, à votre arrivée.',
+    ),
+    (
+      'Puis-je annuler ?',
+      'Oui, gratuitement dans le délai indiqué sur la fiche de la ressource, depuis « Mes réservations ».',
+    ),
+    (
+      'Quand ma réservation est-elle confirmée ?',
+      'Immédiatement ou après validation par l’établissement, selon la ressource. La fiche le précise.',
+    ),
+  ];
+  static const types = {
+    'room': 'Salle',
+    'office': 'Bureau',
+    'studio': 'Studio',
+    'apartment': 'Appartement',
+  };
+  static const perSlot = 'par créneau';
+  static const perDay = 'par jour';
+  static const capacity = 'Capacité';
+  static const duration = 'Durée';
+  static const minutes = 'minutes par créneau';
+  static const byDay = 'Réservation à la journée';
+  static const freeCancel = 'Annulation gratuite';
+  static const confirmation = 'Confirmation';
+  static const instant = 'Confirmation immédiate';
+  static const onRequest = 'Sur demande';
+  static const payment = 'Paiement sur place';
+  static const noOnlinePayment =
+      'Rien à payer en ligne : vous réglez sur place.';
+  static const about = 'À propos';
+  static const goodToKnow = 'Ce qu’il faut savoir';
+  static const book = 'Réserver';
+  static const share = 'Partager';
+  static const addFavorite = 'Enregistrer';
+  static const inFavorites = 'Enregistré';
+  static const noFavorite =
+      'Vous n’avez pas encore de favori. Touchez le cœur d’une ressource pour la retrouver ici.';
+  static const seePhotos = 'Voir les photos';
+  static const close = 'Fermer';
+  static const panorama = 'Vue à 360°';
+  static const model = 'Vue en 3D';
+  static const viewFailed = 'Cette vue ne peut pas être affichée.';
   static const home = 'Accueil';
   static const myBookings = 'Mes réservations';
   static const profile = 'Profil';

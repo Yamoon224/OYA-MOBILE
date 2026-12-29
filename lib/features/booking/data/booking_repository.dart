@@ -48,10 +48,11 @@ class BookingRepository {
 
   Future<void> clearCache() => _api.store.delete(cacheKey);
 
-  Future<Booking> find(int id) async => _one(await _api.get('/bookings/$id'));
+  Future<Booking> find(String id) async =>
+      _one(await _api.get('/bookings/$id'));
 
   Future<Booking> create({
-    required int resourceId,
+    required String resourceId,
     required int partySize,
     required When when,
     required String idempotencyKey,
@@ -67,10 +68,10 @@ class BookingRepository {
     ),
   );
 
-  Future<Booking> cancel(int id) async =>
+  Future<Booking> cancel(String id) async =>
       _one(await _api.post('/bookings/$id/cancel'));
 
-  Future<Booking> reschedule(int id, When when) async =>
+  Future<Booking> reschedule(String id, When when) async =>
       _one(await _api.post('/bookings/$id/reschedule', body: when.toJson()));
 
   Booking _one(Json json) => Booking.fromJson(json['data'] as Json);

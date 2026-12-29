@@ -12,10 +12,13 @@ import 'features/booking/presentation/bookings_screen.dart';
 import 'features/booking/presentation/confirm_screen.dart';
 import 'features/catalog/presentation/home_screen.dart';
 import 'features/catalog/presentation/resource_screen.dart';
+import 'features/catalog/presentation/search_screen.dart';
+import 'features/favorites/presentation/favorites_screen.dart';
 import 'features/profile/presentation/profile_screen.dart';
 
 GoRouter buildRouter() => GoRouter(
   routes: [
+    // The four tabs of the site on a phone.
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => Scaffold(
         body: shell,
@@ -28,15 +31,23 @@ GoRouter buildRouter() => GoRouter(
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
+              selectedIcon: Icon(Icons.home),
               label: S.home,
             ),
             NavigationDestination(
-              icon: Icon(Icons.event_note_outlined),
+              icon: Icon(Icons.search),
+              selectedIcon: Icon(Icons.search),
+              label: S.search,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.event_available_outlined),
+              selectedIcon: Icon(Icons.event_available),
               label: S.myBookings,
             ),
             NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              label: S.profile,
+              icon: Icon(Icons.favorite_border),
+              selectedIcon: Icon(Icons.favorite),
+              label: S.favorites,
             ),
           ],
         ),
@@ -44,6 +55,11 @@ GoRouter buildRouter() => GoRouter(
       branches: [
         StatefulShellBranch(
           routes: [GoRoute(path: '/', builder: (_, _) => const HomeScreen())],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
+          ],
         ),
         StatefulShellBranch(
           routes: [
@@ -55,21 +71,23 @@ GoRouter buildRouter() => GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+            GoRoute(
+              path: '/favorites',
+              builder: (_, _) => const FavoritesScreen(),
+            ),
           ],
         ),
       ],
     ),
+    GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
     GoRoute(
       path: '/resources/:id',
-      builder: (_, state) =>
-          ResourceScreen(id: int.parse(state.pathParameters['id']!)),
+      builder: (_, state) => ResourceScreen(id: state.pathParameters['id']!),
     ),
     GoRoute(path: '/confirm', builder: (_, _) => const ConfirmScreen()),
     GoRoute(
       path: '/bookings/:id',
-      builder: (_, state) =>
-          BookingScreen(id: int.parse(state.pathParameters['id']!)),
+      builder: (_, state) => BookingScreen(id: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/login',

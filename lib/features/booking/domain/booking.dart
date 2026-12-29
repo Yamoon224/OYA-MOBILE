@@ -55,10 +55,10 @@ class Booking {
     final price = json['price'] as Map<String, dynamic>;
 
     return Booking(
-      id: json['id'] as int,
+      id: json['id'] as String,
       number: json['number'] as String,
       status: json['status'] as String,
-      resourceId: resource['id'] as int,
+      resourceId: resource['id'] as String,
       resourceName: resource['name'] as String,
       timezone: json['timezone'] as String,
       startsAt: DateTime.parse(json['starts_at'] as String),
@@ -69,10 +69,10 @@ class Booking {
     );
   }
 
-  final int id;
+  final String id;
   final String number;
   final String status;
-  final int resourceId;
+  final String resourceId;
   final String resourceName;
   final String timezone;
   final DateTime startsAt;

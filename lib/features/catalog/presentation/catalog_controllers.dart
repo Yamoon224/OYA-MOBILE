@@ -12,19 +12,19 @@ final resourcesProvider = FutureProvider<List<Resource>>(
   (ref) => ref.watch(catalogRepositoryProvider).resources(),
 );
 
-final resourceProvider = FutureProvider.family<Resource, int>(
+final resourceProvider = FutureProvider.family<Resource, String>(
   (ref, id) => ref.watch(catalogRepositoryProvider).resource(id),
 );
 
 final freeOnProvider = FutureProvider.autoDispose
-    .family<Set<int>, ({DateTime day, int partySize})>(
+    .family<Set<String>, ({DateTime day, int partySize})>(
       (ref, query) => ref
           .watch(catalogRepositoryProvider)
           .freeOn(query.day, query.partySize),
     );
 
 final weekProvider = FutureProvider.autoDispose
-    .family<List<Slot>, ({int resourceId, DateTime from})>(
+    .family<List<Slot>, ({String resourceId, DateTime from})>(
       (ref, query) => ref
           .watch(catalogRepositoryProvider)
           .availability(

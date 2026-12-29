@@ -33,6 +33,8 @@ void main() {
         },
       )
       ..routes['GET /me'] = (200, {'user': userJson()})
+      ..routes['GET /me/favorites'] = (200, {'data': <Object>[]})
+      ..routes['PUT /me/favorites/3'] = (204, null)
       ..routes['GET /me/bookings'] = (
         200,
         {
@@ -42,11 +44,11 @@ void main() {
       ..routes['GET /bookings/7'] = (200, {'data': bookingJson()})
       ..routes['GET /bookings/8'] = (
         200,
-        {'data': bookingJson(id: 8, status: 'pending')},
+        {'data': bookingJson(id: '8', status: 'pending')},
       )
       ..routes['POST /bookings'] = (
         201,
-        {'data': bookingJson(id: 8, status: 'pending')},
+        {'data': bookingJson(id: '8', status: 'pending')},
       )
       ..routes['POST /bookings/7/cancel'] = (
         200,
@@ -107,6 +109,25 @@ void main() {
       api.requests.where((r) => r.method == 'POST' && r.path == '/bookings'),
       hasLength(1),
     );
+  });
+
+  testWidgets('the heart saves a resource; a visitor is asked to sign in', (
+    tester,
+  ) async {
+    await start(tester, signedIn: true);
+    await tap(tester, find.byTooltip('${S.addFavorite} Salle Baobab').first);
+    expect(
+      api.requests.any((r) => r.method == 'PUT' && r.path == '/me/favorites/3'),
+      isTrue,
+    );
+    await tap(tester, find.text(S.favorites));
+    expect(find.text('Salle Baobab'), findsWidgets);
+  });
+
+  testWidgets('a visitor tapping the heart is sent to sign in', (tester) async {
+    await start(tester);
+    await tap(tester, find.byTooltip('${S.addFavorite} Salle Baobab').first);
+    expect(find.widgetWithText(FilledButton, S.signIn), findsOneWidget);
   });
 
   testWidgets('booking waits until the e-mail address is confirmed', (
@@ -190,14 +211,14 @@ void main() {
     await start(tester);
     expect(shown(), Brightness.light);
 
-    await tap(tester, find.text(S.profile));
+    await tap(tester, find.byTooltip(S.profile));
     await tap(tester, find.text(S.darkTheme));
     expect(shown(), Brightness.dark);
     expect(store.values['theme'], 'dark');
   });
   testWidgets('signing out clears what the device kept', (tester) async {
     await start(tester, signedIn: true);
-    await tap(tester, find.text(S.profile));
+    await tap(tester, find.byTooltip(S.profile));
     expect(find.text('awa@example.com'), findsOneWidget);
     expect(find.text(S.reminders), findsOneWidget);
 

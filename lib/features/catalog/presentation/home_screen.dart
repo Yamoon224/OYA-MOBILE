@@ -6,200 +6,201 @@ import '../../../core/format.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/providers.dart';
 import '../../../core/theme/theme.dart';
+import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../booking/presentation/booking_controllers.dart';
 import '../domain/resource.dart';
 import 'catalog_controllers.dart';
+import 'resource_card.dart';
+import 'search_criteria.dart';
 
-/// Home, personalised once signed in: greeting and next booking, then the catalogue.
-class HomeScreen extends ConsumerStatefulWidget {
+/// Home, in the order of the site: search, types, resources, places, questions.
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends ConsumerState<HomeScreen> {
-  DateTime? _day;
-  int? _establishment;
-  String? _type;
-  int _partySize = 1;
-
-  Future<void> _pickDay() async {
-    final now = ref.read(clockProvider)();
-    final day = await showDatePicker(
-      context: context,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: now.add(const Duration(days: 365)),
-    );
-    if (day != null) setState(() => _day = day);
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).valueOrNull;
-    final resources = ref.watch(resourcesProvider);
-    final query = _day == null ? null : (day: _day!, partySize: _partySize);
-    final free = query == null ? null : ref.watch(freeOnProvider(query));
+
+    void search(SearchCriteria criteria) {
+      ref.read(searchCriteriaProvider.notifier).state = criteria;
+      context.go('/search');
+    }
 
     return Scaffold(
-      appBar: AppBar(title: const Text(S.appName)),
+      appBar: const AppHeader(),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(resourcesProvider);
           ref.invalidate(myBookingsProvider);
         },
-        child: ListView(
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(Tokens.spaceMd),
-          children: [
-            if (user != null) ...[
-              Text(
-                '${S.hello} ${user.name}',
-                style: Theme.of(context).textTheme.headlineSmall,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (user != null) ...[
+                Text(
+                  '${S.hello} ${user.name}',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const _NextBooking(),
+              ],
+              ImageBanner(
+                image: 'hero',
+                title: S.heroTitle,
+                text: S.heroText,
+                child: FilledButton.tonalIcon(
+                  onPressed: () => search(const SearchCriteria(expanded: true)),
+                  icon: const Icon(Icons.search),
+                  label: const Text(S.searchExpand),
+                ),
               ),
-              const _NextBooking(),
-              const SizedBox(height: Tokens.spaceMd),
+              AsyncView(
+                value: ref.watch(resourcesProvider),
+                onRetry: () => ref.invalidate(resourcesProvider),
+                builder: (all) => _Catalogue(all, search),
+              ),
+              const SectionTitle(S.how),
+              for (final (index, (title, text)) in S.steps.indexed)
+                Card(
+                  child: ListTile(
+                    leading: CircleAvatar(child: Text('${index + 1}')),
+                    title: Text(title),
+                    subtitle: Text(text),
+                  ),
+                ),
+              const SectionTitle(S.faqTitle),
+              for (final (question, answer) in S.faq)
+                Card(
+                  child: ExpansionTile(
+                    title: Text(question),
+                    shape: const Border(),
+                    childrenPadding: const EdgeInsets.all(Tokens.spaceMd),
+                    children: [Text(answer)],
+                  ),
+                ),
             ],
-            OutlinedButton.icon(
-              onPressed: _pickDay,
-              icon: const Icon(Icons.event),
-              label: Text(_day == null ? S.searchByDate : isoDay(_day!)),
-            ),
-            if (_day != null)
-              TextButton(
-                onPressed: () => setState(() => _day = null),
-                child: const Text(S.clearDate),
-              ),
-            AsyncView(
-              value: resources,
-              onRetry: () => ref.invalidate(resourcesProvider),
-              builder: (all) {
-                final ids = free?.valueOrNull;
-                if (free != null && ids == null) {
-                  return AsyncView(
-                    value: free,
-                    onRetry: () => ref.invalidate(freeOnProvider(query!)),
-                    builder: (_) => const SizedBox.shrink(),
-                  );
-                }
-                final shown = all
-                    .where(
-                      (r) =>
-                          (ids == null || ids.contains(r.id)) &&
-                          (_establishment == null ||
-                              r.establishmentId == _establishment) &&
-                          (_type == null || r.type == _type) &&
-                          r.capacity >= _partySize,
-                    )
-                    .toList();
-                return Column(
-                  children: [
-                    _Filters(
-                      resources: all,
-                      establishment: _establishment,
-                      type: _type,
-                      partySize: _partySize,
-                      onEstablishment: (v) =>
-                          setState(() => _establishment = v),
-                      onType: (v) => setState(() => _type = v),
-                      onPartySize: (v) => setState(() => _partySize = v),
-                    ),
-                    if (shown.isEmpty) const Empty(S.noResource),
-                    for (final r in shown)
-                      Card(
-                        child: ListTile(
-                          title: Text(r.name),
-                          subtitle: Text(
-                            '${r.establishmentName}\n${r.capacity} ${S.people} · ${formatPrice(r.priceAmount, r.currency)}',
-                          ),
-                          isThreeLine: true,
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => context.push('/resources/${r.id}'),
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Criteria of CL-01, offered from what the catalogue actually contains.
-class _Filters extends StatelessWidget {
-  const _Filters({
-    required this.resources,
-    required this.establishment,
-    required this.type,
-    required this.partySize,
-    required this.onEstablishment,
-    required this.onType,
-    required this.onPartySize,
-  });
+class _Catalogue extends StatelessWidget {
+  const _Catalogue(this.all, this.search);
 
-  final List<Resource> resources;
-  final int? establishment;
-  final String? type;
-  final int partySize;
-  final ValueChanged<int?> onEstablishment;
-  final ValueChanged<String?> onType;
-  final ValueChanged<int> onPartySize;
+  final List<Resource> all;
+  final void Function(SearchCriteria) search;
 
   @override
   Widget build(BuildContext context) {
-    final establishments = {
-      for (final r in resources) r.establishmentId: r.establishmentName,
+    if (all.isEmpty) return const Empty(S.noResource);
+    final types = {for (final r in all) r.type};
+    final places = {
+      for (final r in all) r.establishmentId: r.establishmentName,
     };
-    final types = {for (final r in resources) r.type};
-    final largest = resources.fold(
-      1,
-      (m, r) => r.capacity > m ? r.capacity : m,
-    );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Tokens.spaceSm),
-      child: Column(
-        spacing: Tokens.spaceSm,
-        children: [
-          DropdownButtonFormField<int?>(
-            initialValue: establishment,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: S.establishment),
-            items: [
-              const DropdownMenuItem(value: null, child: Text(S.all)),
-              for (final e in establishments.entries)
-                DropdownMenuItem(value: e.key, child: Text(e.value)),
-            ],
-            onChanged: onEstablishment,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionTitle(S.categories),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: Tokens.spaceSm,
+          crossAxisSpacing: Tokens.spaceSm,
+          childAspectRatio: 4 / 3,
+          children: [
+            for (final type in types)
+              _Tile(
+                title: typeLabel(type),
+                count: all.where((r) => r.type == type).length,
+                photo: all
+                    .where((r) => r.type == type && r.photoUrls.isNotEmpty)
+                    .firstOrNull
+                    ?.photoUrls
+                    .first,
+                onTap: () => search(SearchCriteria(type: type)),
+              ),
+          ],
+        ),
+        const SectionTitle(S.featured),
+        for (final r in all.take(4)) ResourceCard(r),
+        const SectionTitle(S.places),
+        for (final place in places.entries)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.place_outlined),
+              title: Text(place.value),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => search(SearchCriteria(establishment: place.key)),
+            ),
           ),
-          DropdownButtonFormField<String?>(
-            initialValue: type,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: S.type),
-            items: [
-              const DropdownMenuItem(value: null, child: Text(S.all)),
-              for (final t in types) DropdownMenuItem(value: t, child: Text(t)),
-            ],
-            onChanged: onType,
-          ),
-          DropdownButtonFormField<int>(
-            initialValue: partySize,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: S.partySize),
-            items: [
-              for (var i = 1; i <= largest; i++)
-                DropdownMenuItem(value: i, child: Text('$i')),
-            ],
-            onChanged: (v) => onPartySize(v ?? 1),
-          ),
-        ],
-      ),
+      ],
     );
   }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.title,
+    required this.count,
+    required this.photo,
+    required this.onTap,
+  });
+
+  final String title;
+  final int count;
+  final String? photo;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(Tokens.radiusLg),
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Color(0xFF222222)),
+        if (photo != null) Photo(photo, name: title),
+        const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.center,
+              end: Alignment.bottomCenter,
+              colors: [Colors.transparent, Colors.black87],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text('$count', style: const TextStyle(color: Colors.white)),
+            ],
+          ),
+        ),
+        Material(
+          color: Colors.transparent,
+          child: InkWell(onTap: onTap),
+        ),
+      ],
+    ),
+  );
 }
 
 class _NextBooking extends ConsumerWidget {
