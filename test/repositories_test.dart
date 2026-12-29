@@ -161,7 +161,7 @@ void main() {
     final catalog = CatalogRepository(client);
 
     expect((await catalog.resources()).single.priceAmount, 15000);
-    expect(await catalog.freeOn(DateTime(2027, 1, 5)), {3});
+    expect(await catalog.freeOn(DateTime(2027, 1, 5), 1), {3});
     expect(
       (await catalog.availability(
         3,

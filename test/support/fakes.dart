@@ -94,7 +94,12 @@ Map<String, Object?> resourceJson({String mode = 'slot'}) => {
   'capacity': 8,
   'price': {'amount': 15000, 'currency': 'XOF'},
   'cancellation_hours': 24,
-  'establishment': {'name': 'Espace Démo', 'timezone': 'Africa/Abidjan'},
+  'auto_confirm': true,
+  'establishment': {
+    'id': 1,
+    'name': 'Espace Démo',
+    'timezone': 'Africa/Abidjan',
+  },
   'photos': <Object>[],
 };
 

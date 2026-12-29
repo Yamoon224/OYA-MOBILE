@@ -9,9 +9,11 @@ class Resource {
     required this.priceAmount,
     required this.currency,
     required this.cancellationHours,
+    required this.autoConfirm,
+    required this.establishmentId,
     required this.establishmentName,
     required this.timezone,
-    this.photoUrl,
+    this.photoUrls = const [],
   });
 
   factory Resource.fromJson(Map<String, dynamic> json) {
@@ -29,11 +31,14 @@ class Resource {
       priceAmount: price['amount'] as int,
       currency: price['currency'] as String,
       cancellationHours: json['cancellation_hours'] as int,
+      autoConfirm: json['auto_confirm'] as bool,
+      establishmentId: establishment['id'] as int,
       establishmentName: establishment['name'] as String,
       timezone: establishment['timezone'] as String,
-      photoUrl: photos.isEmpty
-          ? null
-          : (photos.first as Map<String, dynamic>)['url'] as String,
+      photoUrls: [
+        for (final photo in photos)
+          (photo as Map<String, dynamic>)['url'] as String,
+      ],
     );
   }
 
@@ -48,7 +53,11 @@ class Resource {
   final int cancellationHours;
   final String establishmentName;
   final String timezone;
-  final String? photoUrl;
+
+  /// False when the establishment confirms each request by hand.
+  final bool autoConfirm;
+  final int establishmentId;
+  final List<String> photoUrls;
 }
 
 class Slot {

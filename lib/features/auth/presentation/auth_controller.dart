@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
@@ -18,7 +20,10 @@ class AuthController extends AsyncNotifier<User?> {
   Future<User?> build() async {
     ref.watch(apiClientProvider).onSessionExpired = () =>
         state = const AsyncData(null);
-    return _repository.current();
+    final user = await _repository.current();
+    // A token can change between two starts: register it again.
+    if (user != null) unawaited(_registerDevice());
+    return user;
   }
 
   Future<void> signIn({
@@ -76,6 +81,10 @@ class AuthController extends AsyncNotifier<User?> {
 
   Future<void> _opened(User user) async {
     state = AsyncData(user);
+    await _registerDevice();
+  }
+
+  Future<void> _registerDevice() async {
     final token = await ref.read(pushTokensProvider).token();
     if (token != null) {
       await ref

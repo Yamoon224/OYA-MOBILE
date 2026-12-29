@@ -9,6 +9,7 @@ import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../booking/presentation/booking_controllers.dart';
+import '../domain/resource.dart';
 import 'catalog_controllers.dart';
 
 /// Home, personalised once signed in: greeting and next booking, then the catalogue.
@@ -21,6 +22,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   DateTime? _day;
+  int? _establishment;
+  String? _type;
+  int _partySize = 1;
 
   Future<void> _pickDay() async {
     final now = ref.read(clockProvider)();
@@ -36,7 +40,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(authProvider).valueOrNull;
     final resources = ref.watch(resourcesProvider);
-    final free = _day == null ? null : ref.watch(freeOnProvider(_day!));
+    final query = _day == null ? null : (day: _day!, partySize: _partySize);
+    final free = query == null ? null : ref.watch(freeOnProvider(query));
 
     return Scaffold(
       appBar: AppBar(title: const Text(S.appName)),
@@ -74,16 +79,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 if (free != null && ids == null) {
                   return AsyncView(
                     value: free,
-                    onRetry: () => ref.invalidate(freeOnProvider(_day!)),
+                    onRetry: () => ref.invalidate(freeOnProvider(query!)),
                     builder: (_) => const SizedBox.shrink(),
                   );
                 }
-                final shown = ids == null
-                    ? all
-                    : all.where((r) => ids.contains(r.id)).toList();
-                if (shown.isEmpty) return const Empty(S.noResource);
+                final shown = all
+                    .where(
+                      (r) =>
+                          (ids == null || ids.contains(r.id)) &&
+                          (_establishment == null ||
+                              r.establishmentId == _establishment) &&
+                          (_type == null || r.type == _type) &&
+                          r.capacity >= _partySize,
+                    )
+                    .toList();
                 return Column(
                   children: [
+                    _Filters(
+                      resources: all,
+                      establishment: _establishment,
+                      type: _type,
+                      partySize: _partySize,
+                      onEstablishment: (v) =>
+                          setState(() => _establishment = v),
+                      onType: (v) => setState(() => _type = v),
+                      onPartySize: (v) => setState(() => _partySize = v),
+                    ),
+                    if (shown.isEmpty) const Empty(S.noResource),
                     for (final r in shown)
                       Card(
                         child: ListTile(
@@ -102,6 +124,79 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Criteria of CL-01, offered from what the catalogue actually contains.
+class _Filters extends StatelessWidget {
+  const _Filters({
+    required this.resources,
+    required this.establishment,
+    required this.type,
+    required this.partySize,
+    required this.onEstablishment,
+    required this.onType,
+    required this.onPartySize,
+  });
+
+  final List<Resource> resources;
+  final int? establishment;
+  final String? type;
+  final int partySize;
+  final ValueChanged<int?> onEstablishment;
+  final ValueChanged<String?> onType;
+  final ValueChanged<int> onPartySize;
+
+  @override
+  Widget build(BuildContext context) {
+    final establishments = {
+      for (final r in resources) r.establishmentId: r.establishmentName,
+    };
+    final types = {for (final r in resources) r.type};
+    final largest = resources.fold(
+      1,
+      (m, r) => r.capacity > m ? r.capacity : m,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Tokens.spaceSm),
+      child: Column(
+        spacing: Tokens.spaceSm,
+        children: [
+          DropdownButtonFormField<int?>(
+            initialValue: establishment,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: S.establishment),
+            items: [
+              const DropdownMenuItem(value: null, child: Text(S.all)),
+              for (final e in establishments.entries)
+                DropdownMenuItem(value: e.key, child: Text(e.value)),
+            ],
+            onChanged: onEstablishment,
+          ),
+          DropdownButtonFormField<String?>(
+            initialValue: type,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: S.type),
+            items: [
+              const DropdownMenuItem(value: null, child: Text(S.all)),
+              for (final t in types) DropdownMenuItem(value: t, child: Text(t)),
+            ],
+            onChanged: onType,
+          ),
+          DropdownButtonFormField<int>(
+            initialValue: partySize,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: S.partySize),
+            items: [
+              for (var i = 1; i <= largest; i++)
+                DropdownMenuItem(value: i, child: Text('$i')),
+            ],
+            onChanged: (v) => onPartySize(v ?? 1),
+          ),
+        ],
       ),
     );
   }

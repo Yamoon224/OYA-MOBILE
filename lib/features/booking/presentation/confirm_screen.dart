@@ -2,19 +2,43 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/api/api_exception.dart';
 import '../../../core/format.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/theme/theme.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../catalog/domain/resource.dart';
+import '../../catalog/presentation/catalog_controllers.dart';
 import '../domain/booking.dart';
 import 'booking_controllers.dart';
 
-class ConfirmScreen extends ConsumerWidget {
+class ConfirmScreen extends ConsumerStatefulWidget {
   const ConfirmScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ConfirmScreen> createState() => _ConfirmScreenState();
+}
+
+class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
+  /// The slot that was just refused because someone else took it.
+  SlotTime? _taken;
+
+  Future<void> _submit() async {
+    final when = ref.read(draftProvider)!.when;
+    try {
+      final booking = await ref.read(draftProvider.notifier).submit();
+      if (mounted) context.go('/bookings/${booking.id}');
+    } on ApiException catch (error) {
+      if (error.code == 'slot_unavailable' && when is SlotTime && mounted) {
+        setState(() => _taken = when);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final draft = ref.watch(draftProvider);
     final user = ref.watch(authProvider).valueOrNull;
     if (draft == null) {
@@ -75,15 +99,64 @@ class ConfirmScreen extends ConsumerWidget {
               onPressed: () => ref.read(authProvider.notifier).reload(),
             ),
           ] else
-            ActionButton(
-              label: S.confirmBooking,
-              onPressed: () async {
-                final booking = await ref.read(draftProvider.notifier).submit();
-                if (context.mounted) context.go('/bookings/${booking.id}');
+            ActionButton(label: S.confirmBooking, onPressed: _submit),
+          if (_taken case final taken?)
+            _Alternatives(
+              resource: resource,
+              taken: taken,
+              onChosen: (slot) {
+                final size = draft.partySize;
+                ref.read(draftProvider.notifier)
+                  ..start(resource, slot)
+                  ..setPartySize(size);
+                setState(() => _taken = null);
               },
             ),
         ],
       ),
+    );
+  }
+}
+
+/// When a slot has just been taken, offer the closest free ones (spec 5.1).
+class _Alternatives extends ConsumerWidget {
+  const _Alternatives({
+    required this.resource,
+    required this.taken,
+    required this.onChosen,
+  });
+
+  final Resource resource;
+  final SlotTime taken;
+  final ValueChanged<SlotTime> onChosen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final wanted = taken.startsAt;
+    final day = inZone(wanted, resource.timezone);
+    final query = (
+      resourceId: resource.id,
+      from: DateTime(day.year, day.month, day.day),
+    );
+    final slots = ref.watch(weekProvider(query)).valueOrNull ?? const <Slot>[];
+    Duration gap(Slot slot) => slot.startsAt.difference(wanted).abs();
+    final nearest =
+        slots.where((s) => s.available && s.startsAt != wanted).toList()
+          ..sort((a, b) => gap(a).compareTo(gap(b)));
+    if (nearest.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(S.nearestSlots, style: Theme.of(context).textTheme.titleMedium),
+        for (final slot in nearest.take(3))
+          OutlinedButton(
+            onPressed: () => onChosen(SlotTime(slot.startsAt, slot.endsAt)),
+            child: Text(
+              formatRange(slot.startsAt, slot.endsAt, resource.timezone),
+            ),
+          ),
+      ],
     );
   }
 }

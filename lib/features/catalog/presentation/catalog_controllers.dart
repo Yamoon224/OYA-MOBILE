@@ -16,9 +16,12 @@ final resourceProvider = FutureProvider.family<Resource, int>(
   (ref, id) => ref.watch(catalogRepositoryProvider).resource(id),
 );
 
-final freeOnProvider = FutureProvider.autoDispose.family<Set<int>, DateTime>(
-  (ref, day) => ref.watch(catalogRepositoryProvider).freeOn(day),
-);
+final freeOnProvider = FutureProvider.autoDispose
+    .family<Set<int>, ({DateTime day, int partySize})>(
+      (ref, query) => ref
+          .watch(catalogRepositoryProvider)
+          .freeOn(query.day, query.partySize),
+    );
 
 final weekProvider = FutureProvider.autoDispose
     .family<List<Slot>, ({int resourceId, DateTime from})>(

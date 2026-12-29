@@ -24,13 +24,21 @@ class ResourceScreen extends ConsumerWidget {
       builder: (resource) => ListView(
         padding: const EdgeInsets.all(Tokens.spaceMd),
         children: [
-          if (resource.photoUrl != null)
-            Image.network(
-              resource.photoUrl!,
+          if (resource.photoUrls.isNotEmpty)
+            SizedBox(
               height: 200,
-              fit: BoxFit.cover,
-              semanticLabel: resource.name,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              child: PageView(
+                children: [
+                  for (final (index, url) in resource.photoUrls.indexed)
+                    Image.network(
+                      url,
+                      fit: BoxFit.cover,
+                      semanticLabel:
+                          '${resource.name}, ${S.photo} ${index + 1} / ${resource.photoUrls.length}',
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                ],
+              ),
             ),
           Text(resource.name, style: Theme.of(context).textTheme.headlineSmall),
           Text(
@@ -38,6 +46,10 @@ class ResourceScreen extends ConsumerWidget {
           ),
           Text(formatPrice(resource.priceAmount, resource.currency)),
           if (resource.description != null) Text(resource.description!),
+          Text(
+            '${S.freeCancellation} ${resource.cancellationHours} ${S.hoursBefore}.',
+          ),
+          if (!resource.autoConfirm) const Text(S.manualConfirmation),
           const SizedBox(height: Tokens.spaceMd),
           SlotPicker(
             resource: resource,

@@ -9,6 +9,8 @@ import '../../../core/widgets/widgets.dart';
 import '../../catalog/presentation/catalog_controllers.dart';
 import '../../catalog/presentation/slot_picker.dart';
 import '../domain/booking.dart';
+import '../domain/ics.dart';
+import 'calendar_export.dart';
 import 'booking_controllers.dart';
 
 /// One booking: details, move, cancel. The server decides what is still allowed.
@@ -75,6 +77,15 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
         final editable =
             !offline && booking.isUpcoming(ref.watch(clockProvider)());
 
+        // CL-09: moving online is only offered for automatic confirmation.
+        final movable =
+            editable &&
+            (ref
+                    .watch(resourceProvider(booking.resourceId))
+                    .valueOrNull
+                    ?.autoConfirm ??
+                false);
+
         return ListView(
           padding: const EdgeInsets.all(Tokens.spaceMd),
           children: [
@@ -96,11 +107,20 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
             SelectableText('${S.reference} : ${booking.number}'),
             if (editable) ...[
               const SizedBox(height: Tokens.spaceMd),
-              OutlinedButton(
-                onPressed: () => setState(() => _moving = !_moving),
-                child: const Text(S.reschedule),
+              ActionButton(
+                label: S.addToCalendar,
+                onPressed: () => ref.read(calendarExportProvider)(
+                  booking.number,
+                  toIcs(booking, ref.read(clockProvider)()),
+                ),
+                secondary: true,
               ),
-              if (_moving) ...[
+              if (movable)
+                OutlinedButton(
+                  onPressed: () => setState(() => _moving = !_moving),
+                  child: const Text(S.reschedule),
+                ),
+              if (movable && _moving) ...[
                 FormMessage(_error),
                 AsyncView(
                   value: ref.watch(resourceProvider(booking.resourceId)),

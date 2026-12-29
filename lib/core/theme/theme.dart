@@ -28,6 +28,7 @@ abstract final class Tokens {
   static const spaceMd = 16.0;
   static const spaceLg = 24.0;
   static const radiusMd = 8.0;
+  static const fontFamily = 'Fira Sans';
   static const touchTarget = 44.0;
 }
 
@@ -40,6 +41,7 @@ ThemeData buildTheme(Brightness brightness) {
 
   return ThemeData(
     brightness: brightness,
+    fontFamily: Tokens.fontFamily,
     colorScheme:
         ColorScheme.fromSeed(
           seedColor: t.accent,

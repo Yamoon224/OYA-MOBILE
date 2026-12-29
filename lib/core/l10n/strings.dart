@@ -32,6 +32,14 @@ abstract final class S {
   static const clearDate = 'Toutes les dates';
   static const noResource = 'Aucune ressource disponible.';
   static const people = 'personnes';
+  static const establishment = 'Établissement';
+  static const type = 'Type';
+  static const all = 'Tous';
+  static const photo = 'photo';
+  static const manualConfirmation =
+      'Votre demande sera confirmée par l’établissement.';
+  static const addToCalendar = 'Ajouter à mon agenda';
+  static const nearestSlots = 'Créneaux libres les plus proches';
   static const partySize = 'Nombre de personnes';
   static const chooseSlot = 'Choisissez un créneau';
   static const chooseDays = 'Choisir les dates';
