@@ -9,7 +9,7 @@ flutter pub get
 flutter run --dart-define=API_URL=http://10.0.2.2:8000
 ```
 
-`10.0.2.2` désigne la machine de développement depuis l'émulateur Android (valeur par défaut). Sur un téléphone, donnez l'adresse de la machine sur le réseau local et lancez l'API avec `php artisan serve --host=0.0.0.0`.
+Sans `API_URL`, l'application utilise l'API de production (`https://oya.jss-gn.com`). `10.0.2.2` désigne la machine de développement depuis l'émulateur Android. Sur un téléphone, donnez l'adresse de la machine sur le réseau local et lancez l'API avec `php artisan serve --host=0.0.0.0`.
 
 En production, `API_URL` doit être en HTTPS : le HTTP en clair n'est autorisé que dans la version de débogage Android et sur le réseau local iOS.
 
