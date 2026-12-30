@@ -63,6 +63,27 @@ abstract final class S {
       'Rien à payer en ligne : vous réglez sur place.';
   static const about = 'À propos';
   static const goodToKnow = 'Ce qu’il faut savoir';
+  static const reviews = 'Avis';
+  static const noReview = 'Aucun avis pour le moment.';
+  static const reviewsCount = 'avis';
+  static const allReviews = 'Voir tous les avis';
+  static const outOfFive = 'sur 5';
+  static const writeReview = 'Donner mon avis';
+  static const editReview = 'Modifier mon avis';
+  static const yourComment = 'Votre commentaire';
+  static const reviewIsPublic =
+      'Votre prénom, votre note et votre commentaire seront visibles de tous.';
+  static const publishReview = 'Publier mon avis';
+  static const deleteReview = 'Supprimer mon avis';
+  static const reviewSaved = 'Merci, votre avis est publié.';
+  static const reviewRemoved = 'Votre avis est supprimé.';
+  static const reviewIncomplete =
+      'Choisissez une note et écrivez au moins 10 caractères.';
+  static const signInToReview = 'Connectez-vous pour donner votre avis.';
+  static const stayBeforeReview =
+      'Vous pourrez donner votre avis après une réservation de cette ressource.';
+  static const confirmEmailToReview =
+      'Confirmez votre adresse e-mail avant de donner votre avis.';
   static const book = 'Réserver';
   static const share = 'Partager';
   static const addFavorite = 'Enregistrer';

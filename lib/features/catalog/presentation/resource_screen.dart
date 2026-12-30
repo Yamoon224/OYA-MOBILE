@@ -11,6 +11,7 @@ import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/widgets.dart';
 import '../../booking/presentation/booking_controllers.dart';
 import '../../favorites/presentation/favorites.dart';
+import '../../reviews/reviews.dart';
 import '../domain/resource.dart';
 import 'catalog_controllers.dart';
 import 'resource_card.dart';
@@ -210,6 +211,7 @@ class _Details extends StatelessWidget {
           S.noOnlinePayment,
         ),
         booking,
+        ReviewsSection(resource.id),
       ],
     );
   }
