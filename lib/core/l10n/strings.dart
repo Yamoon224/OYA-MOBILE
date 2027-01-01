@@ -96,6 +96,37 @@ abstract final class S {
   static const model = 'Vue en 3D';
   static const viewFailed = 'Cette vue ne peut pas être affichée.';
   static const home = 'Accueil';
+  static const taxi = 'Taxi';
+  static const bookingsTab = 'Réservations';
+  static const taxiTitle = 'Taxi depuis ma position';
+  static const taxiIntro =
+      'Choisissez un taxi proche, il vient vous chercher là où vous êtes.';
+  static const locate = 'Trouver les taxis près de moi';
+  static const relocate = 'Actualiser ma position';
+  static const locationOff = 'Activez la localisation du téléphone.';
+  static const locationRefused =
+      'Autorisez la localisation pour voir les taxis proches.';
+  static const noTaxi = 'Aucun taxi disponible près de vous pour le moment.';
+  static const chooseTaxi = 'Choisissez un taxi.';
+  static const seats = 'places';
+  static const livePosition = 'en direct';
+  static const fare = 'Forfait';
+  static const destination = 'Destination (hôtel, résidence)';
+  static const pickupNote = 'Où vous trouver (facultatif)';
+  static const taxiShare =
+      'Votre nom, votre numéro et votre position sont transmis au chauffeur choisi.';
+  static const requestTaxi = 'Appeler ce taxi';
+  static const callDriver = 'Appeler';
+  static const cancelRide = 'Annuler la course';
+  static const anotherTaxi = 'Demander un autre taxi';
+  static const rideStatus = {
+    'requested': 'Le chauffeur est appelé…',
+    'accepted': 'Votre chauffeur arrive',
+    'completed': 'Course terminée',
+    'declined': 'Le chauffeur ne peut pas venir',
+    'cancelled': 'Course annulée',
+    'expired': 'Le chauffeur n’a pas répondu',
+  };
   static const myBookings = 'Mes réservations';
   static const profile = 'Profil';
   static const darkTheme = 'Thème sombre';
@@ -150,6 +181,16 @@ abstract final class S {
   static const summary = 'Récapitulatif';
   static const price = 'Prix';
   static const confirmBooking = 'Valider la demande';
+  static const guestTitle = 'Réserver sans compte';
+  static const guestHint =
+      'Vos coordonnées servent uniquement à cette réservation.';
+  static const guestSubmit = 'Réserver sans compte';
+  static const guestPhone = 'Téléphone';
+  static const orAccount = 'Ou utilisez un compte';
+  static const guestKeep =
+      'Un e-mail vous a été envoyé avec le lien pour retrouver ou annuler cette réservation.';
+  static const guestList = 'Réservations sans compte';
+  static const guestRetry = 'Réservations sans compte : réessayer';
   static const freeCancellation = 'Annulation libre jusqu’à';
   static const hoursBefore = 'h avant le début';
   static const verifyEmail = 'Confirmez votre adresse e-mail pour réserver.';

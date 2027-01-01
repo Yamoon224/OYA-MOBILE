@@ -102,7 +102,7 @@ ThemeData buildTheme(Brightness brightness) {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: t.background,
       indicatorColor: t.accent.withValues(alpha: 0.12),
-      // "Mes réservations" must hold on one line in a quarter of a phone.
+      // Every label must hold on one line in a fifth of a phone.
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
           fontFamily: 'Fira Sans',

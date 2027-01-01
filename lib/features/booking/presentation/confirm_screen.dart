@@ -12,6 +12,7 @@ import '../../catalog/domain/resource.dart';
 import '../../catalog/presentation/catalog_controllers.dart';
 import '../domain/booking.dart';
 import 'booking_controllers.dart';
+import 'guest_form.dart';
 
 class ConfirmScreen extends ConsumerStatefulWidget {
   const ConfirmScreen({super.key});
@@ -24,11 +25,22 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
   /// The slot that was just refused because someone else took it.
   SlotTime? _taken;
 
-  Future<void> _submit() async {
+  Future<void> _submit() => _book(() async {
+    final booking = await ref.read(draftProvider.notifier).submit();
+    if (mounted) context.go('/bookings/${booking.id}');
+  });
+
+  Future<void> _submitAsGuest(GuestContact contact) => _book(() async {
+    final booking = await ref
+        .read(draftProvider.notifier)
+        .submitAsGuest(contact);
+    if (mounted) context.go('/guest/${booking.id}');
+  });
+
+  Future<void> _book(Future<void> Function() create) async {
     final when = ref.read(draftProvider)!.when;
     try {
-      final booking = await ref.read(draftProvider.notifier).submit();
-      if (mounted) context.go('/bookings/${booking.id}');
+      await create();
     } on ApiException catch (error) {
       if (error.code == 'slot_unavailable' && when is SlotTime && mounted) {
         setState(() => _taken = when);
@@ -81,12 +93,15 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
                 ref.read(draftProvider.notifier).setPartySize(value ?? 1),
           ),
           const SizedBox(height: Tokens.spaceMd),
-          if (user == null)
-            FilledButton(
+          if (user == null) ...[
+            GuestForm(onSubmit: _submitAsGuest),
+            const SizedBox(height: Tokens.spaceMd),
+            const Text(S.orAccount, textAlign: TextAlign.center),
+            OutlinedButton(
               onPressed: () => context.push('/login?from=%2Fconfirm'),
               child: const Text(S.signIn),
-            )
-          else if (!user.emailVerified) ...[
+            ),
+          ] else if (!user.emailVerified) ...[
             const Text(S.verifyEmail),
             ActionButton(
               label: S.resend,

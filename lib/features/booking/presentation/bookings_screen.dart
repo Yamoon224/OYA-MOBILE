@@ -22,11 +22,17 @@ class BookingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: const AppHeader(),
       body: user == null
-          ? Center(
-              child: FilledButton(
-                onPressed: () => context.push('/login?from=%2Fbookings'),
-                child: const Text(S.signIn),
-              ),
+          ? ListView(
+              padding: const EdgeInsets.all(Tokens.spaceMd),
+              children: [
+                Center(
+                  child: FilledButton(
+                    onPressed: () => context.push('/login?from=%2Fbookings'),
+                    child: const Text(S.signIn),
+                  ),
+                ),
+                const _GuestBookings(),
+              ],
             )
           : RefreshIndicator(
               onRefresh: () => ref.refresh(myBookingsProvider.future),
@@ -59,6 +65,8 @@ class BookingsScreen extends ConsumerWidget {
                           ),
                           for (final booking in items) _Item(booking),
                         ],
+                      // Made on this device before signing in.
+                      const _GuestBookings(),
                     ],
                   );
                 },
@@ -68,10 +76,37 @@ class BookingsScreen extends ConsumerWidget {
   }
 }
 
+class _GuestBookings extends ConsumerWidget {
+  const _GuestBookings();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bookings = ref.watch(guestBookingsProvider);
+    if (bookings.hasError) {
+      return TextButton(
+        onPressed: () => ref.invalidate(guestBookingsProvider),
+        child: const Text(S.guestRetry),
+      );
+    }
+    final items = bookings.valueOrNull ?? const <Booking>[];
+    if (items.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: Tokens.spaceMd),
+        Text(S.guestList, style: Theme.of(context).textTheme.titleMedium),
+        for (final booking in items) _Item(booking, guest: true),
+      ],
+    );
+  }
+}
+
 class _Item extends StatelessWidget {
-  const _Item(this.booking);
+  const _Item(this.booking, {this.guest = false});
 
   final Booking booking;
+  final bool guest;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +128,8 @@ class _Item extends StatelessWidget {
           formatRange(booking.startsAt, booking.endsAt, booking.timezone),
         ),
         trailing: Pill(S.status[booking.status] ?? booking.status, color),
-        onTap: () => context.push('/bookings/${booking.id}'),
+        onTap: () =>
+            context.push('/${guest ? 'guest' : 'bookings'}/${booking.id}'),
       ),
     );
   }

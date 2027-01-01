@@ -49,6 +49,8 @@ dependencies:
   panorama_viewer: ^2.0.7
   model_viewer_plus: ^1.10.0
   path_provider: ^2.1.6
+  geolocator: ^14.1.2
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

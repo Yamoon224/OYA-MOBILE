@@ -10,6 +10,44 @@ import 'auth_controller.dart';
 String? _required(String? value) =>
     (value == null || value.trim().isEmpty) ? S.required : null;
 
+/// The frame of the account forms, shown in a bottom sheet.
+class _FormSheet extends StatelessWidget {
+  const _FormSheet({
+    required this.formKey,
+    required this.title,
+    required this.children,
+  });
+
+  final GlobalKey<FormState> formKey;
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    // Above the keyboard, which would otherwise hide the last fields.
+    padding: EdgeInsets.fromLTRB(
+      Tokens.spaceMd,
+      0,
+      Tokens.spaceMd,
+      Tokens.spaceMd + MediaQuery.viewInsetsOf(context).bottom,
+    ),
+    child: Form(
+      key: formKey,
+      child: AutofillGroup(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Tokens.spaceMd,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.headlineSmall),
+            ...children,
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key, this.from});
 
@@ -55,57 +93,43 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text(S.signIn)),
-    body: Form(
-      key: _form,
-      child: ListView(
-        padding: const EdgeInsets.all(Tokens.spaceMd),
-        children: [
-          TextFormField(
-            controller: _email,
-            decoration: const InputDecoration(labelText: S.email),
-            keyboardType: TextInputType.emailAddress,
-            autofillHints: const [AutofillHints.email],
-            validator: _required,
-          ),
-          const SizedBox(height: Tokens.spaceMd),
-          PasswordField(
-            controller: _password,
-            autofillHints: const [AutofillHints.password],
-            validator: _required,
-          ),
-          if (_needsCode) ...[
-            const SizedBox(height: Tokens.spaceMd),
-            TextFormField(
-              controller: _code,
-              decoration: const InputDecoration(labelText: S.twoFactorCode),
-              keyboardType: TextInputType.number,
-            ),
-          ],
-          const SizedBox(height: Tokens.spaceMd),
-          ActionButton(label: S.signIn, onPressed: _submit, progress: true),
-          const SizedBox(height: Tokens.spaceSm),
-          TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ForgotPasswordScreen(email: _email.text),
-              ),
-            ),
-            child: const Text(S.forgotPassword),
-          ),
-          TextButton(
-            onPressed: () => context.pushReplacement(
-              Uri(
-                path: '/register',
-                queryParameters: {'from': widget.from},
-              ).toString(),
-            ),
-            child: const Text(S.register),
-          ),
-        ],
+  Widget build(BuildContext context) => _FormSheet(
+    formKey: _form,
+    title: S.signIn,
+    children: [
+      TextFormField(
+        controller: _email,
+        decoration: const InputDecoration(labelText: S.email),
+        keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email],
+        validator: _required,
       ),
-    ),
+      PasswordField(
+        controller: _password,
+        autofillHints: const [AutofillHints.password],
+        validator: _required,
+      ),
+      if (_needsCode)
+        TextFormField(
+          controller: _code,
+          decoration: const InputDecoration(labelText: S.twoFactorCode),
+          keyboardType: TextInputType.number,
+        ),
+      ActionButton(label: S.signIn, onPressed: _submit, progress: true),
+      TextButton(
+        onPressed: () => context.push('/forgot-password', extra: _email.text),
+        child: const Text(S.forgotPassword),
+      ),
+      TextButton(
+        onPressed: () => context.pushReplacement(
+          Uri(
+            path: '/register',
+            queryParameters: {'from': widget.from},
+          ).toString(),
+        ),
+        child: const Text(S.register),
+      ),
+    ],
   );
 }
 
@@ -139,33 +163,21 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
-    body: Form(
-      key: _form,
-      child: ListView(
-        padding: const EdgeInsets.all(Tokens.spaceMd),
-        children: [
-          Text(
-            S.forgotPassword,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          const SizedBox(height: Tokens.spaceSm),
-          const Text(S.forgotText),
-          const SizedBox(height: Tokens.spaceMd),
-          TextFormField(
-            controller: _email,
-            decoration: const InputDecoration(labelText: S.email),
-            keyboardType: TextInputType.emailAddress,
-            autofillHints: const [AutofillHints.email],
-            validator: _required,
-          ),
-          const SizedBox(height: Tokens.spaceMd),
-          ActionButton(label: S.sendLink, onPressed: _send, progress: true),
-          FormMessage(_sent ? S.resetSent : null, isError: false),
-        ],
+  Widget build(BuildContext context) => _FormSheet(
+    formKey: _form,
+    title: S.forgotPassword,
+    children: [
+      const Text(S.forgotText),
+      TextFormField(
+        controller: _email,
+        decoration: const InputDecoration(labelText: S.email),
+        keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email],
+        validator: _required,
       ),
-    ),
+      ActionButton(label: S.sendLink, onPressed: _send, progress: true),
+      FormMessage(_sent ? S.resetSent : null, isError: false),
+    ],
   );
 }
 
@@ -210,49 +222,39 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text(S.register)),
-    body: Form(
-      key: _form,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(Tokens.spaceMd),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Tokens.spaceMd,
-          children: [
-            TextFormField(
-              controller: _name,
-              decoration: const InputDecoration(labelText: S.name),
-              validator: _required,
-            ),
-            TextFormField(
-              controller: _email,
-              decoration: const InputDecoration(labelText: S.email),
-              keyboardType: TextInputType.emailAddress,
-              validator: _required,
-            ),
-            TextFormField(
-              controller: _phone,
-              decoration: const InputDecoration(labelText: S.phone),
-              keyboardType: TextInputType.phone,
-            ),
-            PasswordField(
-              controller: _password,
-              helperText: S.passwordHint,
-              validator: (value) =>
-                  (value?.length ?? 0) < 12 ? S.passwordHint : null,
-            ),
-            CheckboxListTile(
-              value: _marketing,
-              onChanged: (value) => setState(() => _marketing = value ?? false),
-              title: const OneLine(S.marketing),
-              contentPadding: EdgeInsets.zero,
-              controlAffinity: ListTileControlAffinity.leading,
-            ),
-            ActionButton(label: S.register, onPressed: _submit, progress: true),
-          ],
-        ),
+  Widget build(BuildContext context) => _FormSheet(
+    formKey: _form,
+    title: S.register,
+    children: [
+      TextFormField(
+        controller: _name,
+        decoration: const InputDecoration(labelText: S.name),
+        validator: _required,
       ),
-    ),
+      TextFormField(
+        controller: _email,
+        decoration: const InputDecoration(labelText: S.email),
+        keyboardType: TextInputType.emailAddress,
+        validator: _required,
+      ),
+      TextFormField(
+        controller: _phone,
+        decoration: const InputDecoration(labelText: S.phone),
+        keyboardType: TextInputType.phone,
+      ),
+      PasswordField(
+        controller: _password,
+        helperText: S.passwordHint,
+        validator: (value) => (value?.length ?? 0) < 12 ? S.passwordHint : null,
+      ),
+      CheckboxListTile(
+        value: _marketing,
+        onChanged: (value) => setState(() => _marketing = value ?? false),
+        title: const OneLine(S.marketing),
+        contentPadding: EdgeInsets.zero,
+        controlAffinity: ListTileControlAffinity.leading,
+      ),
+      ActionButton(label: S.register, onPressed: _submit, progress: true),
+    ],
   );
 }

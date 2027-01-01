@@ -40,8 +40,8 @@ class ApiClient {
   /// Called when the server no longer accepts the stored token.
   void Function()? onSessionExpired;
 
-  Future<Json> get(String path, {Json? query}) =>
-      _send('GET', path, query: query);
+  Future<Json> get(String path, {Json? query, Map<String, String>? headers}) =>
+      _send('GET', path, query: query, headers: headers);
 
   Future<Json> post(String path, {Json? body, Map<String, String>? headers}) =>
       _send('POST', path, body: body, headers: headers);

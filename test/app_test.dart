@@ -6,6 +6,9 @@ import 'package:reservation_mobile/core/api/api_client.dart';
 import 'package:reservation_mobile/core/l10n/strings.dart';
 import 'package:reservation_mobile/features/booking/data/booking_repository.dart';
 
+import 'package:reservation_mobile/features/transport/data/transport_repository.dart';
+import 'package:reservation_mobile/features/transport/presentation/transport_controllers.dart';
+
 import 'support/fakes.dart';
 
 void main() {
@@ -65,13 +68,17 @@ void main() {
     store = MemoryStore();
   });
 
-  Future<void> start(WidgetTester tester, {bool signedIn = false}) async {
+  Future<void> start(
+    WidgetTester tester, {
+    bool signedIn = false,
+    List<Override> extra = const [],
+  }) async {
     if (signedIn) store.values[ApiClient.tokenKey] = 't';
     tester.view.physicalSize = const Size(1080, 2400);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: overrides(api, store),
+        overrides: [...overrides(api, store), ...extra],
         child: const ReservationApp(),
       ),
     );
@@ -92,9 +99,11 @@ void main() {
     await tap(tester, find.text('09:00'));
     expect(find.text(S.summary), findsOneWidget);
 
-    await tap(tester, find.widgetWithText(FilledButton, S.signIn));
+    await tap(tester, find.widgetWithText(OutlinedButton, S.signIn));
+    expect(find.byType(BottomSheet), findsOneWidget);
     await tester.enterText(
-      find.widgetWithText(TextFormField, S.email),
+      // The guest form, under the sheet, has an e-mail field of its own.
+      find.widgetWithText(TextFormField, S.email).last,
       'awa@example.com',
     );
     await tester.enterText(
@@ -109,6 +118,45 @@ void main() {
       api.requests.where((r) => r.method == 'POST' && r.path == '/bookings'),
       hasLength(1),
     );
+  });
+
+  testWidgets('a visitor books without an account, then cancels', (
+    tester,
+  ) async {
+    api.routes['POST /guest/bookings'] = (
+      201,
+      {'data': bookingJson(), 'access_token': 'secret'},
+    );
+    api.routes['GET /guest/bookings/7'] = (200, {'data': bookingJson()});
+    api.routes['POST /guest/bookings/7/cancel'] = (
+      200,
+      {'data': bookingJson(status: 'cancelled')},
+    );
+    await start(tester);
+    await tap(tester, find.text('Salle Baobab'));
+    await tap(tester, find.text('09:00'));
+
+    for (final (label, value) in [
+      (S.name, 'Awa Koné'),
+      (S.email, 'awa@example.com'),
+      (S.guestPhone, '+225 07 00 00 00 00'),
+    ]) {
+      await tester.enterText(find.widgetWithText(TextFormField, label), value);
+    }
+    await tap(tester, find.widgetWithText(FilledButton, S.guestSubmit));
+    expect(find.textContaining('R-7'), findsOneWidget);
+    expect(store.values[BookingRepository.guestKey], contains('secret'));
+
+    api.routes['GET /guest/bookings/7'] = (
+      200,
+      {'data': bookingJson(status: 'cancelled')},
+    );
+    await tap(tester, find.text(S.cancelBooking));
+    await tap(tester, find.widgetWithText(FilledButton, S.cancelBooking));
+
+    expect(find.text(S.status['cancelled']!), findsOneWidget);
+    final cancel = api.requests.singleWhere((r) => r.path.endsWith('/cancel'));
+    expect(cancel.headers['X-Booking-Token'], 'secret');
   });
 
   testWidgets('the heart saves a resource; a visitor is asked to sign in', (
@@ -130,6 +178,84 @@ void main() {
     expect(find.widgetWithText(FilledButton, S.signIn), findsOneWidget);
   });
 
+  testWidgets('a traveller asks a nearby taxi, then calls its driver', (
+    tester,
+  ) async {
+    Map<String, Object?> ride(String status) => {
+      'data': {
+        'id': 'r1',
+        'number': 'TX-1',
+        'status': status,
+        'destination': 'Hôtel Ivoire',
+        'price': null,
+        'driver': {
+          'name': 'Koffi Yao',
+          'phone': '+225 07 11',
+          'vehicle': 'Toyota',
+          'plate': 'DEMO-001',
+        },
+      },
+      'access_token': 'secret',
+    };
+    api.routes['GET /transport/fares'] = (200, {'data': <Object>[]});
+    api.routes['GET /transport/taxis'] = (
+      200,
+      {
+        'data': [
+          {
+            'id': 't1',
+            'driver': 'Koffi',
+            'vehicle': 'Toyota',
+            'seats': 4,
+            'distance_km': 0.7,
+            'live': true,
+          },
+        ],
+      },
+    );
+    api.routes['POST /transport/rides'] = (201, ride('requested'));
+    api.routes['GET /transport/rides/r1'] = (200, ride('accepted'));
+    final dialled = <String>[];
+    await start(
+      tester,
+      extra: [
+        locatorProvider.overrideWithValue(
+          () async => (latitude: 5.261, longitude: -3.926),
+        ),
+        dialerProvider.overrideWithValue((phone) async => dialled.add(phone)),
+      ],
+    );
+
+    await tap(tester, find.text(S.taxi));
+    await tap(tester, find.widgetWithText(FilledButton, S.locate));
+    await tap(tester, find.text('Koffi · Toyota'));
+    for (final (label, value) in [
+      (S.destination, 'Hôtel Ivoire'),
+      (S.name, 'Jane'),
+      (S.guestPhone, '+33 6 00 00 00 00'),
+    ]) {
+      await tester.enterText(find.widgetWithText(TextFormField, label), value);
+    }
+    await tap(tester, find.widgetWithText(FilledButton, S.requestTaxi));
+    await tap(tester, find.text('${S.callDriver} Koffi Yao'));
+
+    expect(find.text(S.rideStatus['accepted']!), findsOneWidget);
+    expect(dialled, ['+225 07 11']);
+    final asked = api.requests.singleWhere((r) => r.method == 'POST');
+    expect((asked.data as Map)['taxi_id'], 't1');
+    expect(store.values[TransportRepository.rideKey], contains('secret'));
+  });
+
+  testWidgets('signing up is a bottom sheet too', (tester) async {
+    await start(tester);
+    await tap(tester, find.byTooltip(S.profile));
+    await tap(tester, find.text(S.signIn));
+    await tap(tester, find.widgetWithText(TextButton, S.register));
+
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, S.phone), findsOneWidget);
+  });
+
   testWidgets('a forgotten password asks for the address, then says so', (
     tester,
   ) async {
@@ -138,7 +264,7 @@ void main() {
     await tap(tester, find.byTooltip(S.profile));
     await tap(tester, find.text(S.signIn));
     await tap(tester, find.text(S.forgotPassword));
-    await tester.enterText(find.byType(TextFormField), 'awa@example.com');
+    await tester.enterText(find.byType(TextFormField).last, 'awa@example.com');
     await tap(tester, find.text(S.sendLink));
     expect(find.text(S.resetSent), findsOneWidget);
   });
@@ -202,7 +328,7 @@ void main() {
   ) async {
     await start(tester, signedIn: true);
     api.offline = true;
-    await tap(tester, find.text(S.myBookings));
+    await tap(tester, find.text(S.bookingsTab));
     expect(store.values[BookingRepository.cacheKey], isNotNull);
 
     await tester.fling(find.byType(ListView).last, const Offset(0, 500), 1000);

@@ -10,15 +10,17 @@ import 'features/auth/presentation/auth_screens.dart';
 import 'features/booking/presentation/booking_screen.dart';
 import 'features/booking/presentation/bookings_screen.dart';
 import 'features/booking/presentation/confirm_screen.dart';
+import 'features/booking/presentation/guest_booking_screen.dart';
 import 'features/catalog/presentation/home_screen.dart';
 import 'features/catalog/presentation/resource_screen.dart';
 import 'features/catalog/presentation/search_screen.dart';
 import 'features/favorites/presentation/favorites_screen.dart';
 import 'features/profile/presentation/profile_screen.dart';
+import 'features/transport/presentation/transport_screen.dart';
 
 GoRouter buildRouter() => GoRouter(
   routes: [
-    // The four tabs of the site on a phone.
+    // The tabs of the site on a phone.
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => Scaffold(
         body: shell,
@@ -43,9 +45,14 @@ GoRouter buildRouter() => GoRouter(
                 label: S.search,
               ),
               NavigationDestination(
+                icon: Icon(Icons.local_taxi_outlined),
+                selectedIcon: Icon(Icons.local_taxi),
+                label: S.taxi,
+              ),
+              NavigationDestination(
                 icon: Icon(Icons.event_available_outlined),
                 selectedIcon: Icon(Icons.event_available),
-                label: S.myBookings,
+                label: S.bookingsTab,
               ),
               NavigationDestination(
                 icon: Icon(Icons.favorite_border),
@@ -63,6 +70,11 @@ GoRouter buildRouter() => GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/taxi', builder: (_, _) => const TransportScreen()),
           ],
         ),
         StatefulShellBranch(
@@ -94,17 +106,49 @@ GoRouter buildRouter() => GoRouter(
       builder: (_, state) => BookingScreen(id: state.pathParameters['id']!),
     ),
     GoRoute(
-      path: '/login',
+      path: '/guest/:id',
       builder: (_, state) =>
-          LoginScreen(from: state.uri.queryParameters['from']),
+          GuestBookingScreen(id: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/login',
+      pageBuilder: (_, state) => _SheetPage(
+        key: state.pageKey,
+        child: LoginScreen(from: state.uri.queryParameters['from']),
+      ),
     ),
     GoRoute(
       path: '/register',
-      builder: (_, state) =>
-          RegisterScreen(from: state.uri.queryParameters['from']),
+      pageBuilder: (_, state) => _SheetPage(
+        key: state.pageKey,
+        child: RegisterScreen(from: state.uri.queryParameters['from']),
+      ),
+    ),
+    GoRoute(
+      path: '/forgot-password',
+      pageBuilder: (_, state) => _SheetPage(
+        key: state.pageKey,
+        child: ForgotPasswordScreen(email: state.extra as String? ?? ''),
+      ),
     ),
   ],
 );
+
+/// A route shown as a bottom sheet, over the screen that asked for it.
+class _SheetPage extends Page<void> {
+  const _SheetPage({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Route<void> createRoute(BuildContext context) => ModalBottomSheetRoute<void>(
+    settings: this,
+    builder: (_) => child,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+  );
+}
 
 class ReservationApp extends ConsumerStatefulWidget {
   const ReservationApp({super.key});

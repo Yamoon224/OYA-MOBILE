@@ -35,6 +35,19 @@ class Days extends When {
   };
 }
 
+/// What is asked of someone who books without an account.
+class GuestContact {
+  const GuestContact({
+    required this.name,
+    required this.email,
+    required this.phone,
+  });
+
+  final String name;
+  final String email;
+  final String phone;
+}
+
 class Booking {
   const Booking({
     required this.id,

@@ -26,6 +26,16 @@ final bookingProvider = FutureProvider.autoDispose.family<Booking, String>((
   return ref.watch(bookingRepositoryProvider).find(id);
 });
 
+final guestBookingsProvider = FutureProvider<List<Booking>>(
+  (ref) => ref.watch(bookingRepositoryProvider).guestBookings(),
+);
+
+final guestBookingProvider = FutureProvider.autoDispose.family<Booking, String>(
+  (ref, id) async => (await ref.watch(
+    guestBookingsProvider.future,
+  )).firstWhere((booking) => booking.id == id),
+);
+
 /// The booking being prepared. It keeps its key while the user retries.
 class Draft {
   const Draft({
@@ -61,6 +71,25 @@ class DraftController extends Notifier<Draft?> {
       idempotencyKey: newIdempotencyKey(),
       partySize: size,
     );
+  }
+
+  Future<Booking> submitAsGuest(GuestContact contact) async {
+    final draft = state!;
+    try {
+      final booking = await ref
+          .read(bookingRepositoryProvider)
+          .createAsGuest(
+            resourceId: draft.resource.id,
+            partySize: draft.partySize,
+            when: draft.when,
+            idempotencyKey: draft.idempotencyKey,
+            contact: contact,
+          );
+      ref.invalidate(guestBookingsProvider);
+      return booking;
+    } finally {
+      ref.invalidate(weekProvider);
+    }
   }
 
   Future<Booking> submit() async {
